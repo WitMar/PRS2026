@@ -37,6 +37,18 @@ print(darts.__version__)   # wyniki w tej instrukcji: 0.41</code></pre>
 <p>Przy imporcie Darts może wypisać ostrzeżenia, że brakuje PyTorch, XGBoost lub StatsForecast.
 Na tych zajęciach nie są potrzebne, możesz je zignorować. Zadania najwygodniej wykonywać w notatniku
 Jupyter: każdy punkt zadania w osobnej komórce.</p>
+<p><strong>Wykresy.</strong> Metoda <code>.plot()</code> szeregu Darts rysuje wykres w matplotlib, ale
+go nie wyświetla. Na końcu każdego kodu z wykresem wywołaj <code>plt.show()</code>: w skrypcie
+(PyCharm, terminal) okno zostaje otwarte, dopóki go nie zamkniesz. W Jupyter wykres pojawia się pod
+komórką.</p>
+<pre class="code python literal-block"><code class="python">import matplotlib.pyplot as plt
+from darts import TimeSeries
+
+s = TimeSeries.from_values([3, 5, 4, 6, 5, 7])
+s.plot(label='szereg')
+plt.show()          # pokaż wykres (w skrypcie: czeka na zamknięcie okna)</code></pre>
+<p>Kilka wywołań <code>.plot()</code> przed jednym <code>plt.show()</code> rysuje linie na tym samym
+wykresie. Nowe okno otwiera <code>plt.figure()</code>.</p>
 
 </section>
 <section id="s2">
@@ -85,7 +97,11 @@ print((s * 2).values().ravel())    # ?</code></pre>
 <p><code>diff()</code> liczy przyrosty <code>s[i] - s[i-1]</code>, więc szereg skraca się o 1. Przyrosty
 2, −1, 2, −1, 2 pokazują, że szereg ma trend w górę (+0,5 na krok) i rytm o okresie 2.</p>
 </details>
-<p><strong>c)</strong> Narysuj szereg: <code>s.plot()</code>. Czy widzisz trend i rytm z punktu b)?</p>
+<p><strong>c)</strong> Narysuj szereg. Czy widzisz trend i rytm z punktu b)?</p>
+<pre class="code python literal-block"><code class="python">import matplotlib.pyplot as plt
+
+s.plot()
+plt.show()</code></pre>
 
 </section>
 <section id="zadanie-2" class="zadanie">
@@ -208,12 +224,14 @@ scikit-learn)? Odpowiedz jednym zdaniem.</p>
 
 <p>Zbiór AirPassengers to miesięczna liczba pasażerów linii lotniczych w latach 1949–1960:
 144 punkty, trend w górę i sezon roczny.</p>
-<pre class="code python literal-block"><code class="python">import pandas as pd
+<pre class="code python literal-block"><code class="python">import matplotlib.pyplot as plt
+import pandas as pd
 from darts.datasets import AirPassengersDataset
 
 series = AirPassengersDataset().load()
 print(len(series), series.start_time(), series.end_time(), series.freq_str)
 series.plot()
+plt.show()
 
 train, test = series.split_before(pd.Timestamp('1959-01-01'))
 print(len(train), len(test))</code></pre>
@@ -259,8 +277,17 @@ Holt-Winters mul    MAPE =  6.4%</pre>
 o kilka dziesiątych procenta.</p>
 </details>
 <p><strong>c)</strong> Narysuj na jednym wykresie <code>test</code>, prognozę <code>NaiveSeasonal(12)</code>
-i najlepszego Holt-Wintersa (<code>pred.plot(label='...')</code>). Czym różnią się prognozy? Który
-model „wie” o trendzie?</p>
+i najlepszego Holt-Wintersa. Czym różnią się prognozy? Który model „wie” o trendzie?</p>
+<pre class="code python literal-block"><code class="python">import matplotlib.pyplot as plt
+
+pred_naive = NaiveSeasonal(K=12).fit(train).predict(len(test))
+pred_hw = ExponentialSmoothing(seasonal=SeasonalityMode.MULTIPLICATIVE,
+                               seasonal_periods=12).fit(train).predict(len(test))
+
+test.plot(label='prawda')
+pred_naive.plot(label='NaiveSeasonal(12)')
+pred_hw.plot(label='Holt-Winters')
+plt.show()</code></pre>
 
 </section>
 <section id="zadanie-6" class="zadanie">
@@ -418,7 +445,7 @@ def czujnik(dni=14, seed=7):
 s, awarie = czujnik()
 print(awarie)
 train, test = s.split_before(pd.Timestamp('2026-11-08'))   # tydzień bez awarii / tydzień z awariami</code></pre>
-<p><strong>a)</strong> Narysuj <code>s</code>. Sprawdź sezonowość: <code>check_seasonality(s, m=24, max_lag=48)</code>.
+<p><strong>a)</strong> Narysuj <code>s</code> (<code>s.plot()</code>, potem <code>plt.show()</code>). Sprawdź sezonowość: <code>check_seasonality(s, m=24, max_lag=48)</code>.
 Dlaczego bez <code>max_lag=48</code> okres 24 nie zostaje wykryty? (Domyślne <code>max_lag</code> to 24.)</p>
 <p><strong>b)</strong> Porównaj MAE na <code>test</code> dla <code>NaiveSeasonal(K=1)</code>,
 <code>NaiveSeasonal(K=24)</code> i <code>LinearRegressionModel(lags=24)</code>.</p>
@@ -515,13 +542,15 @@ oceniamy. Przy za krótkim oknie <code>predict</code> zgłosi błąd: seria jest
 <h2>Zadanie dodatkowe: prognoza z przedziałem</h2>
 
 <p>Holt-Winters w Darts potrafi zwrócić wiele możliwych przyszłości (próbek) zamiast jednej liczby:</p>
-<pre class="code python literal-block"><code class="python">from darts.models import ExponentialSmoothing
+<pre class="code python literal-block"><code class="python">import matplotlib.pyplot as plt
+from darts.models import ExponentialSmoothing
 
 model = ExponentialSmoothing()
 model.fit(train)                                  # AirPassengers z zadania 5
 pred = model.predict(n=24, num_samples=500)
 test.plot(label='prawda')
-pred.plot(low_quantile=0.05, high_quantile=0.95, label='prognoza 5–95%')</code></pre>
+pred.plot(low_quantile=0.05, high_quantile=0.95, label='prognoza 5–95%')
+plt.show()</code></pre>
 <p>Policz, ile z 24 prawdziwych miesięcy wpada do pasma 5–95% (użyj <code>pred.quantile(0.05)</code> i
 <code>pred.quantile(0.95)</code>). Ile powinno wpadać, jeśli model jest dobrze skalibrowany?</p>
 
