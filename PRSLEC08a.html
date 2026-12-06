@@ -188,10 +188,10 @@
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="agenda">
-  <div class="ag"><b>1</b>Szeregi czasowe<p>czym są, składowe (trend, sezonowość, szum), stacjonarność, autokorelacja, narzędzia pandas</p></div>
+  <div class="ag"><b>1</b>Szeregi czasowe<p>czym są, składowe (trend, sezonowość, szum), stacjonarność, autokorelacja (ACF, PACF), test Grangera, narzędzia pandas</p></div>
   <div class="ag"><b>2</b>Prognozowanie<p>podział w czasie, błędy MAE i MAPE, prognozy bazowe, wygładzanie wykładnicze, ARIMA, Prophet</p></div>
   <div class="ag"><b>3</b>Darts od zera<p>TimeSeries, fit/predict, NaiveSeasonal, metryki, podział train/test, lags</p></div>
-  <div class="ag"><b>4</b>Darts w praktyce<p>Holt-Winters, backtesting, modele ML i sieci, anomalie, CUSUM, Streamz</p></div>
+  <div class="ag"><b>4</b>Darts w praktyce<p>Holt-Winters, modele ML i sieci, anomalie, CUSUM, Streamz</p></div>
 </div>
 <div class="note"><p><strong>Co już znamy:</strong> strumień danych z czujników (wykład 8). Dziś patrzymy na te same dane jak na <strong>szereg czasowy</strong>: całą historię, którą analizujemy naraz, w oknach.</p></div>
 </div>
@@ -242,7 +242,7 @@
 </svg>
 <div class="cols">
 <ul class="points side">
-<li><strong>Online</strong> (wykład 9): stan modelu zmienia się po każdym zdarzeniu, dane są zapominane.</li>
+<li><strong>Online</strong> (wykład 10): stan modelu zmienia się po każdym zdarzeniu, dane są zapominane.</li>
 <li><strong>Wsadowo na oknach</strong> (dziś): bierzemy historię, np. ostatnie 7 dni, i liczymy na niej dokładniejsze, droższe metody. Powtarzamy co jakiś czas.</li>
 </ul>
 <div class="quiz compact"><p class="q">Chcesz co noc przygotować prognozę zużycia prądu na jutro, na podstawie dwóch lat historii. Które podejście pasuje lepiej?</p><div class="opts"><button class="opt" data-ok="1">wsadowe na oknie historii</button><button class="opt" data-ok="0">model online, aktualizacja co zdarzenie</button></div><p class="explain">Wynik potrzebny raz na dobę, a cała historia jest dostępna. Można policzyć dokładny model na pełnym oknie. Online przydaje się, gdy decyzja zapada przy każdym zdarzeniu.</p></div>
@@ -326,6 +326,31 @@
 <aside class="notes">Formalne testy: ADF (statsmodels.tsa.stattools.adfuller) i KPSS. W Darts: stationarity_test_adf i stationarity_test_kpss z darts.utils.statistics.</aside>
 </section>
 
+<section data-background-color="#ffffff" data-keywords="PACF i Granger">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>PACF i przyczynowość Grangera</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<p class="lead"><strong>PACF</strong> (częściowa autokorelacja) pyta: czy wartość sprzed <code>k</code> kroków mówi coś <strong>nowego</strong>, jeśli znam już wszystkie bliższe wartości?</p>
+<ul class="points side">
+<li>Dziś zależy od wczoraj, a wczoraj od przedwczoraj. Więc dziś jest podobne też do przedwczoraj, ale tylko <strong>pośrednio</strong>, przez wczoraj.</li>
+<li><strong>ACF</strong> liczy całe podobieństwo, także to przekazane „łańcuchem”, więc maleje powoli. <strong>PACF</strong> liczy tylko bezpośrednie: przedwczoraj nic nie dodaje, więc słupek ≈ 0.</li>
+<li>Ile słupków PACF wystaje poza pasmo, tyle opóźnień warto dać modelowi (<code>lags</code> w Darts, <code>p</code> w ARIMA).</li>
+</ul>
+<p class="small">Przykład: <code>yₜ = 0,6·yₜ₋₁ + 0,3·yₜ₋₂ + szum</code> (dziś zależy od 2 ostatnich dni). ACF: 0,83 0,78 0,69 0,65 0,59, czyli wolno maleje. PACF: 0,83 0,31 −0,04 0,06 0,00, czyli istotne tylko 2 słupki (pasmo ±0,09).</p>
+</div>
+<div>
+<div class="quiz compact"><p class="q">ACF maleje powoli, a PACF ma istotne słupki tylko przy opóźnieniach 1 i 2. Ile opóźnień dać modelowi?</p><div class="opts"><button class="opt" data-ok="0">1</button><button class="opt" data-ok="1">2</button><button class="opt" data-ok="0">tyle, ile słupków ACF jest istotnych</button></div><p class="explain">Wolno malejąca ACF to efekt łańcucha: <code>yₜ₋₃</code> działa tylko przez <code>yₜ₋₁</code> i <code>yₜ₋₂</code>. PACF pokazuje bezpośredni wpływ, więc wystarczą 2 opóźnienia.</p></div>
+<p><strong>Granger:</strong> <code>x</code> „powoduje” <code>y</code>, jeśli przeszłość <code>x</code> poprawia prognozę <code>y</code> ponad samą przeszłość <code>y</code>. Test F, H0 = „<code>x</code> nie pomaga”. Niskie p: <code>x</code> to kandydat na kowariatę.</p>
+<div class="quiz compact"><p class="q">Test Grangera „temperatura → zużycie prądu” daje p = 0,001. Co z tego wynika?</p><div class="opts"><button class="opt" data-ok="0">temperatura fizycznie powoduje zużycie</button><button class="opt" data-ok="1">przeszła temperatura pomaga przewidzieć zużycie</button><button class="opt" data-ok="0">oba szeregi są stacjonarne</button></div><p class="explain">Granger bada tylko <strong>przydatność do prognozy</strong>, nie przyczynę w sensie fizycznym. Oba szeregi mogą zależeć np. od pory roku.</p></div>
+</div>
+</div>
+</div>
+<aside class="notes">PACF w Darts: plot_pacf z darts.utils.statistics. Test Grangera: grangercausalitytests ze statsmodels.tsa.stattools; w Darts granger_causality_tests, ale w Darts 0.41 ze statsmodels 0.15 wywołuje zepsuty test KPSS i kończy się błędem. Test zakłada szeregi stacjonarne, więc najpierw różnicujemy.</aside>
+</section>
+
+
 <section data-background-color="#ffffff" data-keywords="pandas">
 <div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>pandas: shift, diff, rolling, resample</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
@@ -366,30 +391,6 @@ print(df)
 </div>
 </section>
 
-<section data-background-color="#ffffff" data-keywords="Ćwiczenie pandas">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zrób to sam: operacje na szeregu</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols">
-<div class="blanks">
-<p class="small" style="margin-bottom:.3em">Uzupełnij wartości, które wypisze kod.</p>
-<pre class="exo">s = pd.Series([5, 8, 6, 9])
-
-print(s.shift(1).iloc[-1])           <span class="c"># </span><input class="blank" size="5" data-re="^6(\.0)?$" data-sol="6.0" aria-label="shift">
-print(s.diff().iloc[-1])             <span class="c"># </span><input class="blank" size="5" data-re="^3(\.0)?$" data-sol="3.0" aria-label="diff">
-print(s.rolling(2).mean().iloc[-1])  <span class="c"># </span><input class="blank" size="5" data-re="^7\.5$" data-sol="7.5" aria-label="rolling">
-print(s.rolling(2).mean().iloc[0])   <span class="c"># </span><input class="blank" size="5" data-re="^(NaN|nan)$" data-sol="NaN" aria-label="rolling pierwszy"></pre>
-<button class="btn check">Sprawdź</button><button class="btn ghost show">Rozwiązanie</button>
-<p class="fb"></p>
-<p class="explain"><code>shift(1)</code> na ostatniej pozycji daje poprzednią wartość: 6. Różnica: 9 − 6 = 3. Średnia z dwóch ostatnich: (6 + 9) / 2 = 7,5. Na pierwszej pozycji okno 2 nie jest pełne, więc wynik to NaN.</p>
-</div>
-<div>
-<div class="quiz compact"><p class="q">Pomiary temperatury przychodzą nieregularnie, co 20–90 sekund. Chcesz szereg z jedną wartością na minutę. Której operacji użyjesz?</p><div class="opts"><button class="opt" data-ok="0"><code>diff()</code></button><button class="opt" data-ok="1"><code>resample('min').mean()</code></button><button class="opt" data-ok="0"><code>shift(60)</code></button></div><p class="explain"><code>resample</code> grupuje pomiary w przedziały czasu i liczy agregat. Minuty bez pomiarów dadzą NaN, które można uzupełnić <code>interpolate()</code>.</p></div>
-</div>
-</div>
-</div>
-</section>
-
 <section data-background-color="#ffffff" data-keywords="Prognozowanie">
 <div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Prognozowanie: jak oceniać?</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
@@ -418,6 +419,39 @@ print(s.rolling(2).mean().iloc[0])   <span class="c"># </span><input class="blan
 </div>
 </div>
 </div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Sezon a podział">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sezon roczny: na czym uczyć model?</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<svg class="diagram" viewBox="0 0 560 210" style="width:100%;height:auto" role="img" aria-label="Źle: 8 miesięcy treningu i test we wrześniu. Dobrze: 4 pełne lata treningu i test w piątym roku.">
+<text x="10" y="22" style="font-size:17px" font-weight="bold" fill="#d93025">✘ źle</text>
+<rect x="10" y="34" width="360" height="36" rx="5" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="190" y="58" text-anchor="middle" style="font-size:16px">uczymy: styczeń–sierpień</text>
+<rect x="376" y="34" width="92" height="36" rx="5" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="422" y="58" text-anchor="middle" style="font-size:16px">wrzesień?</text>
+<text x="10" y="92" style="font-size:15px" fill="#666">model nigdy nie widział września</text>
+<text x="10" y="132" style="font-size:17px" font-weight="bold" fill="#53ae12">✔ dobrze</text>
+<rect x="10" y="144" width="88" height="36" rx="5" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="54" y="168" text-anchor="middle" style="font-size:16px">rok 1</text>
+<rect x="102" y="144" width="88" height="36" rx="5" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="146" y="168" text-anchor="middle" style="font-size:16px">rok 2</text>
+<rect x="194" y="144" width="88" height="36" rx="5" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="238" y="168" text-anchor="middle" style="font-size:16px">rok 3</text>
+<rect x="286" y="144" width="88" height="36" rx="5" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="330" y="168" text-anchor="middle" style="font-size:16px">rok 4</text>
+<rect x="380" y="144" width="88" height="36" rx="5" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="424" y="168" text-anchor="middle" style="font-size:16px">rok 5</text>
+<text x="10" y="202" style="font-size:15px" fill="#666">model widział każdy miesiąc 4 razy</text>
+</svg>
+</div>
+<div>
+<p class="lead">Każdy miesiąc ma swój „charakter”: w lipcu dużo pasażerów, w listopadzie mało. Model musi zobaczyć <strong>każdy miesiąc</strong>, najlepiej kilka razy.</p>
+<ul class="points side">
+<li>Dlatego uczymy na <strong>kilku pełnych latach</strong>, a sprawdzamy na roku, który przyszedł <strong>po nich</strong>.</li>
+<li>A może wziąć „trochę dni z każdego miesiąca” do nauki, a resztę do sprawdzenia? <strong>Nie.</strong> Dni obok siebie są prawie takie same, więc model zna odpowiedź „z sąsiedztwa”. Wynik wygląda lepiej, niż będzie naprawdę.</li>
+</ul>
+<div class="quiz compact"><p class="q">Masz dane tylko z 8 miesięcy. Czy model przewidzi wrzesień?</p><div class="opts"><button class="opt" data-ok="0">tak, jeśli dłużej go uczyć</button><button class="opt" data-ok="1">nie, nigdy nie widział września</button></div><p class="explain">Bez co najmniej jednego pełnego roku model nie wie, jaki jest wrzesień.</p></div>
+</div>
+</div>
+</div>
+<aside class="notes">Pytanie ze studentów: czy nie lepiej uczyć się trochę z każdego miesiąca? Intuicja dobra (model ma zobaczyć każdy miesiąc), ale losowanie dni to przeciek: sąsiednie dni są prawie takie same (ACF(1) = 0,95). Rozwiązanie: pełne lata w treningu, test po nich. Ocenę w wielu momentach daje backtesting (w Darts historical_forecasts / backtest), którego na tym wykładzie nie omawiamy szczegółowo. Miesiąc można też podać jako cechę: add_datetime_attribute('month').</aside>
 </section>
 
 <section data-background-color="#ffffff" data-keywords="Prognozy bazowe">
@@ -513,9 +547,9 @@ sezonowa naiwna  MAE =  71.3  MAPE = 15.5%</pre>
 <ul class="points side">
 <li><strong>Darts</strong>: biblioteka firmy <strong>Unit8</strong>, otwarta od 2020 r., licencja Apache 2.0, aktywnie rozwijana.</li>
 <li>Jedna klasa danych <code>TimeSeries</code> i jedno API w stylu scikit-learn: <code>fit()</code> i <code>predict(n)</code> dla kilkudziesięciu modeli.</li>
-<li>Modele od naiwnych, przez ARIMA i Holt-Winters, po LightGBM, N-BEATS i TFT. Do tego backtesting, metryki, anomalie (<code>darts.ad</code>).</li>
-<li>Instalacja: <code>pip install darts</code> albo lżej <code>pip install u8darts</code> (bez sieci neuronowych).</li>
 </ul>
+<div class="note"><p>Modele statystyczne są <strong>lokalne</strong> (jeden szereg). Modele ML i sieci mogą być <strong>globalne</strong>: jeden model na wielu szeregach.</p></div>
+
 </div>
 <div>
 <table class="simple">
@@ -525,11 +559,18 @@ sezonowa naiwna  MAE =  71.3  MAPE = 15.5%</pre>
 <tr><td>regresyjne (ML)</td><td><code>LinearRegressionModel</code>, <code>LightGBMModel</code>, <code>XGBModel</code></td></tr>
 <tr><td>sieci</td><td><code>RNNModel</code>, <code>NBEATSModel</code>, <code>NHiTSModel</code>, <code>TFTModel</code></td></tr>
 </table>
-<div class="note"><p>Modele statystyczne są <strong>lokalne</strong> (jeden szereg). Modele ML i sieci mogą być <strong>globalne</strong>: jeden model na wielu szeregach.</p></div>
+<table class="simple">
+<tr><th><code>pip install</code></th><th>co dostajesz</th></tr>
+<tr><td><code>darts</code> (= <code>u8darts</code>)</td><td>rdzeń: modele naiwne, statystyczne, regresja, <code>darts.ad</code></td></tr>
+<tr><td><code>"darts[notorch]"</code></td><td>+ LightGBM, XGBoost, CatBoost, Prophet, AutoARIMA</td></tr>
+<tr><td><code>"darts[torch]"</code></td><td>+ sieci neuronowe, Chronos-2, TimesFM</td></tr>
+<tr><td><code>"darts[all]"</code></td><td>wszystko</td></tr>
+</table>
+
 </div>
 </div>
 </div>
-<aside class="notes">Darts to dziś jedna z najpopularniejszych bibliotek do szeregów w Pythonie. Dziś uczymy się jej krok po kroku, od kilku liczb.</aside>
+<aside class="notes">Darts to dziś jedna z najpopularniejszych bibliotek do szeregów w Pythonie. Dziś uczymy się jej krok po kroku, od kilku liczb. Wersje (Darts 0.41): od kilku wydań darts i u8darts instalują ten sam rdzeń bez PyTorch; u8darts to tylko alias. Na laboratorium wystarczy rdzeń, ostrzeżenia o braku PyTorch, XGBoost czy StatsForecast przy imporcie można zignorować. Conda: u8darts, u8darts-notorch, u8darts-torch, u8darts-all.</aside>
 </section>
 
 <section data-background-color="#ffffff" data-keywords="Wstęp TimeSeries">
@@ -636,29 +677,6 @@ print(pred.values().ravel())
 </div>
 </div>
 <aside class="notes">Wynik policzony definicją NaiveSeasonal: cykl = ostatnie K punktów historii. To nie jest wynik uruchomionego Darts, ale dokładnie to, co robi ten model.</aside>
-</section>
-
-<section data-background-color="#ffffff" data-keywords="Ćwiczenie fit predict">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zrób to sam: predict(n)</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols">
-<div class="blanks">
-<p class="small" style="margin-bottom:.3em">Szereg: <code>[8, 9, 10, 11]</code>. Model: <code>NaiveSeasonal(K=2)</code>.</p>
-<pre class="exo">model.fit(TimeSeries.from_values([8, 9, 10, 11]))
-pred = model.predict(n=4)
-<span class="c"># jakie 4 wartości?</span>
-print(pred.values().ravel())  <span class="c"># </span><input class="blank" size="14" data-re="^\[?10[, ]+11[, ]+10[, ]+11\]?$" data-sol="[10. 11. 10. 11.]" aria-label="prognoza"></pre>
-<button class="btn check">Sprawdź</button><button class="btn ghost show">Rozwiązanie</button>
-<p class="fb"></p>
-<p class="explain">Ostatnie <code>K=2</code> wartości to 10 i 11. Prognoza powtarza ten cykl: 10, 11, 10, 11.</p>
-</div>
-<div>
-<div class="quiz compact"><p class="q">Co oznacza <code>n</code> w <code>predict(n=12)</code>?</p><div class="opts"><button class="opt" data-ok="0">12 epok uczenia</button><button class="opt" data-ok="1">12 kroków naprzód po końcu historii</button><button class="opt" data-ok="0">12 cech wejściowych</button></div><p class="explain">W Darts <code>n</code> to horyzont prognozy, nie liczba cech ani epok.</p></div>
-<div class="quiz compact"><p class="q"><code>NaiveSeasonal(K=7)</code> na danych dziennych oznacza:</p><div class="opts"><button class="opt" data-ok="1">„jutro jak tydzień temu”</button><button class="opt" data-ok="0">„jutro jak wczoraj”</button><button class="opt" data-ok="0">średnią z 7 dni</button></div><p class="explain">Okres 7 to tydzień. Model kopiuje wartość sprzed 7 dni.</p></div>
-</div>
-</div>
-</div>
 </section>
 
 <section data-background-color="#ffffff" data-keywords="Podział train test">
@@ -848,7 +866,7 @@ print((s / 10).values().ravel())  # skalowanie
 <div>
 <pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
 from darts.utils.statistics import (
-    check_seasonality, plot_acf,
+    check_seasonality, plot_acf, plot_pacf,
     extract_trend_and_seasonality)
 from darts.utils.utils import ModelMode
 
@@ -858,6 +876,7 @@ for m in range(2, 25):
         print(f'sezonowość o okresie {okres}')
 
 plot_acf(series, m=12, alpha=0.05)
+plot_pacf(series, m=12, alpha=0.05)
 
 trend, sezon = extract_trend_and_seasonality(
     series, freq=12,
@@ -869,8 +888,10 @@ trend, sezon = extract_trend_and_seasonality(
 <ul class="points side">
 <li><code>check_seasonality</code> szuka istotnego szczytu ACF. Dla AirPassengers: okres <strong>12</strong>.</li>
 <li><code>plot_acf</code> rysuje słupki jak w naszej symulacji dekompozycji.</li>
+<li><code>plot_pacf</code>: częściowa autokorelacja, podpowiedź dla <code>lags</code>.</li>
 <li><code>extract_trend_and_seasonality</code> rozkłada szereg na trend i sezon.</li>
 <li>Test stacjonarności: <code>stationarity_test_adf(series)</code>.</li>
+<li>Granger: <code>grangercausalitytests</code> ze <code>statsmodels.tsa.stattools</code>.</li>
 </ul>
 </div>
 </div>
@@ -907,86 +928,12 @@ for model in modele:
 <tr><th>scikit-learn</th><th>Darts</th></tr>
 <tr><td><code>fit(X, y)</code></td><td><code>fit(series)</code></td></tr>
 <tr><td><code>predict(X)</code></td><td><code>predict(n=12)</code></td></tr>
-<tr><td><code>cross_val_score</code></td><td><code>backtest</code></td></tr>
 </table>
 <ul class="points side">
 <li>Zmiana modelu = jedna linijka. To główna zaleta Darts.</li>
 <li><code>NaiveDrift</code>: prosta przez pierwszy i ostatni punkt (trend, bez sezonu).</li>
 <li><code>Theta</code>: prosty i zaskakująco mocny punkt odniesienia.</li>
 </ul>
-</div>
-</div>
-</div>
-</section>
-
-<section data-background-color="#ffffff" data-keywords="Backtesting intuicja">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Backtesting: intuicja na małym szeregu</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols">
-<div>
-<p class="lead" style="font-size:.95em">Szereg <code>[2,4,3,5,4,6,5,7,6,8]</code>. Model: <code>NaiveSeasonal(K=2)</code>, horyzont 1. Stoimy w kolejnych chwilach i prognozujemy 1 krok.</p>
-<table class="simple">
-<tr><th>widzimy do indeksu</th><th>prognoza</th><th>prawda</th><th>|błąd|</th></tr>
-<tr><td>0..3 → [2,4,3,5]</td><td>3</td><td>4</td><td>1</td></tr>
-<tr><td>0..4 → [2,4,3,5,4]</td><td>5</td><td>6</td><td>1</td></tr>
-<tr><td>0..5</td><td>4</td><td>5</td><td>1</td></tr>
-<tr><td>0..6</td><td>6</td><td>7</td><td>1</td></tr>
-<tr><td>0..7</td><td>5</td><td>6</td><td>1</td></tr>
-<tr><td>0..8</td><td>7</td><td>8</td><td>1</td></tr>
-</table>
-<p class="small">Średni MAE = 1,0. Prognoza = wartość sprzed 2 kroków (ostatni cykl <code>K=2</code>).</p>
-</div>
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-model = NaiveSeasonal(K=2)
-hist = model.historical_forecasts(
-    s, start=0.4, forecast_horizon=1,
-    stride=1, retrain=True)
-print(mae(s, hist))
-</code></pre>
-<pre class="out sm">1.0</pre>
-<ul class="points side">
-<li><code>historical_forecasts</code> robi właśnie tę tabelę automatycznie.</li>
-<li><code>backtest(..., metric=mape)</code> zwraca od razu średni błąd.</li>
-<li><code>retrain=True</code>: trening w każdym kroku.</li>
-</ul>
-</div>
-</div>
-</div>
-<aside class="notes">Tabela i MAE=1 policzone ręcznie definicją NaiveSeasonal. historical_forecasts w Darts robi to samo dla modeli bazowych.</aside>
-</section>
-
-<section data-background-color="#ffffff" data-keywords="Backtesting Darts">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>historical_forecasts i backtest</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols">
-<div>
-<svg class="diagram" viewBox="0 0 560 130" style="width:100%;height:130px" role="img" aria-label="Okno rozszerzające się w czasie">
-<text x="0" y="16" style="font-size:15px" fill="#666">start przesuwa się, horyzont stały</text>
-<rect x="10" y="28" width="200" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="212" y="28" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
-<rect x="10" y="58" width="260" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="272" y="58" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
-<rect x="10" y="88" width="320" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="332" y="88" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
-</svg>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-hist = model.historical_forecasts(
-    series, start=pd.Timestamp('1957-01-01'),
-    forecast_horizon=3, stride=1, retrain=True)
-print(mape(series, hist))
-
-blad = model.backtest(
-    series, start=0.7, forecast_horizon=3,
-    metric=mape)
-</code></pre>
-</div>
-<div>
-<ul class="points side">
-<li>Udajemy, że stoimy w kolejnych miesiącach przeszłości i prognozujemy kilka kroków naprzód.</li>
-<li>Średni błąd z wielu okien jest pewniejszy niż jeden podział train/test.</li>
-<li><code>start=0.7</code>: zaczynamy po 70% szeregu.</li>
-</ul>
-<div class="quiz compact"><p class="q">Dlaczego nie losowa walidacja krzyżowa?</p><div class="opts"><button class="opt" data-ok="0">bo jest za wolna</button><button class="opt" data-ok="1">bo model uczyłby się na przyszłości względem testu</button><button class="opt" data-ok="0">bo Darts jej nie ma</button></div><p class="explain">Losowy fold miesza przeszłość z przyszłością. Wynik wychodzi zbyt optymistyczny.</p></div>
 </div>
 </div>
 </div>
@@ -1360,7 +1307,7 @@ source = Stream()
 <div class="quiz compact"><p class="q">Jak podzielić szereg na trening i test?</p><div class="opts"><button class="opt" data-ok="0">losowo 80/20</button><button class="opt" data-ok="1">chronologicznie, np. <code>split_before</code></button><button class="opt" data-ok="0">co drugi punkt do testu</button></div><p class="explain">Test ma udawać przyszłość.</p></div>
 <div class="quiz compact"><p class="q">Co oznacza <code>model.predict(n=12)</code>?</p><div class="opts"><button class="opt" data-ok="0">predykcję dla 12 wierszy X</button><button class="opt" data-ok="1">12 kroków naprzód po historii</button><button class="opt" data-ok="0">12 epok uczenia</button></div><p class="explain"><code>n</code> to horyzont prognozy.</p></div>
 <div class="quiz compact"><p class="q"><code>NaiveSeasonal(K=2)</code> na <code>[1,2,3,4,5,6]</code>, <code>predict(n=3)</code> daje:</p><div class="opts"><button class="opt" data-ok="0">[6, 6, 6]</button><button class="opt" data-ok="1">[5, 6, 5]</button><button class="opt" data-ok="0">[4, 5, 6]</button></div><p class="explain">Ostatni cykl to 5, 6; potem znowu 5.</p></div>
-<div class="quiz multi compact"><p class="q">Które zdania są prawdziwe? (zaznacz wszystkie)</p><div class="opts"><button class="opt" data-ok="1">jedno API <code>fit</code>/<code>predict</code> dla wielu modeli</button><button class="opt" data-ok="0">Darts ma <code>learn_one</code> jak River</button><button class="opt" data-ok="1">model globalny uczy się na wielu szeregach</button><button class="opt" data-ok="1"><code>historical_forecasts</code> służy do backtestingu</button></div><button class="btn check">Sprawdź</button><p class="explain">Darts nie uczy się przyrostowo. Pozostałe zdania są prawdziwe.</p></div>
+<div class="quiz multi compact"><p class="q">Które zdania są prawdziwe? (zaznacz wszystkie)</p><div class="opts"><button class="opt" data-ok="1">jedno API <code>fit</code>/<code>predict</code> dla wielu modeli</button><button class="opt" data-ok="0">Darts ma <code>learn_one</code> jak River</button><button class="opt" data-ok="1">model globalny uczy się na wielu szeregach</button></div><button class="btn check">Sprawdź</button><p class="explain">Darts nie uczy się przyrostowo. Pozostałe zdania są prawdziwe.</p></div>
 </div>
 </section>
 
@@ -1369,9 +1316,9 @@ source = Stream()
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <ul class="points">
-<li><strong>Szereg czasowy:</strong> pomiary w czasie; trend, sezonowość, reszta; ACF i różnicowanie.</li>
+<li><strong>Szereg czasowy:</strong> pomiary w czasie; trend, sezonowość, reszta; ACF, PACF i różnicowanie; test Grangera dla kowariat.</li>
 <li><strong>Prognozy:</strong> podział chronologiczny, MAE/MAPE, zawsze porównanie z naiwną (AirPassengers: 15,5%).</li>
-<li><strong>Darts:</strong> <code>TimeSeries</code> → <code>fit</code> → <code>predict(n)</code>; modele bazowe, statystyczne, ML (lags, kowariaty) i sieci; backtesting.</li>
+<li><strong>Darts:</strong> <code>TimeSeries</code> → <code>fit</code> → <code>predict(n)</code>; modele bazowe, statystyczne, ML (lags, kowariaty) i sieci.</li>
 <li><strong>Anomalie i zmiany:</strong> <code>darts.ad</code>; CUSUM na resztach wykrywa trwałe wzrosty i spadki.</li>
 <li><strong>Strumień:</strong> Darts nie jest online; trenujemy offline, w Streamz wołamy <code>predict(series=okno)</code>.</li>
 </ul>
