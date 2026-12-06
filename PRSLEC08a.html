@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Przetwarzanie równoległe i strumieniowe - Wykład 8: korutyny i async</title>
+<title>Przetwarzanie równoległe i strumieniowe - Wykład 8a: szeregi czasowe i biblioteka Darts</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
@@ -134,80 +134,38 @@
   .reveal .quiz.card .opt { font-size: .75em; }
   .reveal .quiz.card .explain { font-size: .7em; }
 
-  /* generator step by step */
-  .reveal ol.steps { list-style: none; margin: 0 0 .5em; padding: .5em 0; background: #272822; color: #f8f8f2; border-radius: .3em; font: .75em/1.6 Consolas, Menlo, monospace; counter-reset: ln; }
-  .reveal ol.steps li { padding: 0 .8em; white-space: pre; border-left: 4px solid transparent; }
-  .reveal ol.steps li::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 1.8em; color: #75715e; }
-  .reveal ol.steps li.ran { background: rgba(166, 226, 46, .18); }
-  .reveal ol.steps li.next { background: rgba(230, 219, 116, .28); border-left-color: #e6db74; }
-  .reveal ol.steps li.next::after { content: "   \23F8  tu wstrzymany"; color: #e6db74; }
+  /* console (as in lecture 2) */
   .reveal pre.console { width: 100%; box-sizing: border-box; height: 15em; overflow: auto; margin: 0 0 .5em; padding: .5em .8em; font-size: .72em; line-height: 1.4;
     font-family: Consolas, Menlo, monospace; white-space: pre; background: #1e1e1e; color: #e0e0e0; border-radius: .3em; box-shadow: none; }
+  /* chips and pipeline (as in lecture 2) */
   .reveal .chip { display: inline-block; min-width: 1.6em; text-align: center; padding: .1em .45em; border-radius: .3em; background: #e8f0fe; animation: pop .25s; }
   .reveal .chip.drop { background: #f1f3f4; color: #aaa; text-decoration: line-through; }
   .reveal .chip.acc { background: #fef3c7; }
   .reveal .chip.fin { background: var(--green); color: #fff; font-weight: bold; }
   .reveal .chip.err { background: #fce8e6; color: var(--red); font-family: Consolas, Menlo, monospace; }
+  .reveal .pipe { display: flex; align-items: center; gap: .35em; font-size: .62em; margin: 0 0 .6em; }
+  .reveal .pipe .st { border: 2px solid var(--blue); border-radius: .4em; padding: .3em .5em; text-align: center; background: #e8f0fe; }
+  .reveal .pipe .st small { display: block; color: var(--muted); font-size: .8em; }
+  .reveal .pipe .ar { color: var(--muted); font-size: 1.4em; }
 
-  /* ---------- lecture 8a: history timeline ---------- */
-  .reveal .tl { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4em; font-size: .62em; line-height: 1.3; margin: 0 0 .8em; }
-  .reveal .tl > div { border-top: 5px solid var(--green); background: #f3faee; padding: .3em .45em; border-radius: 0 0 .3em .3em; }
-  .reveal .tl b { display: block; font-size: 1.4em; color: var(--green); }
-  .reveal .tl code { font-size: .95em; }
+  /* ---------- lecture 9: streams ---------- */
+  .reveal .cols > * { min-width: 0; }
+  .reveal .cols.three { grid-template-columns: 1fr 1fr 1fr; }
+  .reveal img.pic.wide { max-height: 6em; }
+  .reveal .cap { font-size: .7em; color: var(--muted); margin: .2em 0 .8em; }
+  .reveal .el.box h4 { font-size: .8em; }
 
-  /* event loop step by step */
-  .reveal ol.steps li.hl { background: rgba(230, 219, 116, .28); border-left-color: #e6db74; }
-  .reveal ol.steps li.blk { background: rgba(249, 38, 114, .3); border-left-color: #f92672; }
-  .reveal #loopsim .msg { font-size: .7em; border-left: 4px solid var(--blue); padding-left: .6em; min-height: 4.2em; margin: 0; }
-  .reveal #loopsim .lstate { font-size: .75em; margin-bottom: .4em; }
-  .reveal #loopsim .row { display: flex; align-items: center; gap: .3em; min-height: 1.9em; }
-  .reveal #loopsim .row .lbl { width: 7.5em; flex: none; color: var(--muted); }
-  .reveal #loopsim .clock { font-family: Consolas, Menlo, monospace; }
-  .reveal #loopsim .lstat { font-size: .85em; padding: .05em .5em; border-radius: .3em; background: #e6f4da; color: #2d6a0a; }
-  .reveal #loopsim .lstat.sleep { background: #e8f0fe; color: var(--blue); }
-  .reveal #loopsim .lstat.block { background: #fce8e6; color: var(--red); font-weight: bold; }
-  .reveal .chip.tA { background: #1a73d9; color: #fff; }
-  .reveal .chip.tB { background: #e8710a; color: #fff; }
-  .reveal .chip.tM { background: #666; color: #fff; }
-  .reveal .chip small { font-size: .8em; opacity: .9; }
-  .reveal #loopsim pre.console { height: 7.5em; }
-
-  /* sequential vs concurrent timeline */
-  .reveal #gsim .simctl { font-size: .75em; }
-  .reveal #gsim pre.exo { font-size: .66em; line-height: 1.45; }
-  .reveal #gsim .glane { display: flex; align-items: center; gap: .5em; height: 1.9em; font-size: .8em; }
-  .reveal #gsim .glane > span { width: 4.8em; flex: none; white-space: nowrap; font-family: Consolas, Menlo, monospace; }
-  .reveal #gsim .gtrack { position: relative; flex: 1; height: 1.25em; background: #f1f3f4; border-radius: .2em; }
-  .reveal #gsim .gbar { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: .2em; }
-  .reveal #gsim .gbar.blk { background: var(--red); }
-  .reveal #gsim .glane.gax { height: 1.4em; }
-  .reveal #gsim .gtrack.gaxis { background: none; font-size: .75em; color: var(--muted); }
-  .reveal #gsim .gaxis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-  .reveal #gsim .glanes { position: relative; }
-  .reveal #gsim .gcur { position: absolute; top: 0; bottom: 1.2em; width: 2px; background: var(--red); }
-  .reveal #gsim .gtotal { font-size: .9em; margin: .3em 0 0; }
-  .reveal #gsim .verdict { min-height: 2.6em; }
-
-  /* heartbeat */
-  .reveal #hbsim .simctl .btn code { background: none; padding: 0; font-size: 1em; }
-  .reveal #hbsim .btn.ghost.on { background: #e6f4da; }
-  .reveal #hbsim .hrow { display: flex; align-items: center; gap: .5em; height: 2.2em; font-size: .75em; }
-  .reveal #hbsim .hrow .lbl { width: 10em; flex: none; color: #333; }
-  .reveal #hbsim .htrack { position: relative; flex: 1; height: 1.6em; background: #f6f7f8; border-radius: .2em; overflow: hidden; }
-  .reveal #hbsim .htrack i { position: absolute; top: 0; bottom: 0; border-radius: .2em; font-style: normal; font-size: .75em; color: #fff; white-space: nowrap; overflow: hidden; padding-left: .3em; line-height: 2.1em; }
-  .reveal #hbsim .htrack i.wait { background: #e8f0fe; border: 1px solid var(--blue); color: var(--blue); box-sizing: border-box; }
-  .reveal #hbsim .htrack i.blk { background: var(--red); }
-  .reveal #hbsim .htrack i.thr { background: var(--orange); }
-  .reveal #hbsim .htrack i.run { background: var(--green); }
-  .reveal #hbsim .htrack i.idle { background: #e6f4da; color: #2d6a0a; }
-  .reveal #hbsim .htrack b { position: absolute; top: .1em; transform: translateX(-50%); color: var(--red); font-size: 1.1em; }
-  .reveal #hbsim .verdict { min-height: 2.6em; }
+  /* ---------- lecture 11: time series ---------- */
+  .reveal .simctl input[type=range] { width: 7em; vertical-align: middle; }
+  .reveal #decsim .dplot, .reveal #decsim .aplot, .reveal #fcsim .fplot, .reveal #cusumsim .cplot { border: 1px solid var(--line); border-radius: .4em; background: #fff; }
+  .reveal #decsim .dexp { min-height: 3.5em; border-left: 4px solid var(--green); padding-left: .5em; margin-top: .4em; }
+  .reveal #fcsim .fstat { font-size: .72em; margin: .4em 0 0; }
+  .reveal #cusumsim pre.console { height: 3.4em; margin: .3em 0 0; }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js-plugins@4.6.0/chalkboard/style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
 <body>
 <div class="reveal">
 <div class="slides">
@@ -215,1220 +173,1233 @@
 <div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Przetwarzanie równoległe i strumieniowe</strong></span></p>
 </div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el text" style="left:2.179%;top:23.733%;width:61.002%;height:40%;"><p><span style="font-size:1.5em"><strong>Wykład 8</strong></span></p>
+<div class="el text" style="left:2.179%;top:23.733%;width:61.002%;height:40%;"><p><span style="font-size:1.5em"><strong>Wykład 8a</strong></span></p>
 
-<p><span style="font-size:1.5em"><strong>Korutyny i async w Python</strong></span></p>
+<p><span style="font-size:1.5em"><strong>Analiza szeregów czasowych: biblioteka Darts</strong></span></p>
 </div>
-<div class="el img" style="left:64.270%;top:21.576%;width:23.125%;height:40.000%;"><img src="images/image-4As6sF9G.jpg" alt="UAM"></div>
-<div class="el img" style="left:47.930%;top:66.885%;width:19.608%;height:25.820%;"><img src="images/image-TTaVdj85.png" alt=""></div>
-<div class="el img" style="left:82.438%;top:71.200%;width:17.564%;height:18.215%;"><img src="images/image-A2hwxGME.png" alt=""></div>
-<div class="el img" style="left:67.538%;top:73.357%;width:16.340%;height:16.944%;"><img src="images/image-cGoUH6A1.png" alt=""></div>
+<div class="el img" style="left:64.270%;top:21.576%;width:23.125%;height:40.000%;"><img src="images/image-CjtUUtTA.jpg" alt="UAM"></div>
+<div class="el img" style="left:47.930%;top:66.885%;width:19.608%;height:25.820%;"><img src="images/image-TbBRY920.png" alt=""></div>
+<div class="el img" style="left:82.438%;top:71.200%;width:17.564%;height:18.215%;"><img src="images/image-UhbZ9gWx.png" alt=""></div>
+<div class="el img" style="left:67.538%;top:73.357%;width:16.340%;height:16.944%;"><img src="images/image-utcHYa21.png" alt=""></div>
 </section>
+
 <section data-background-color="#ffffff" data-keywords="Plan">
 <div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Plan wykładu</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="agenda">
-  <div class="ag"><b>1</b>Od generatorów do korutyn<p>yield, send(), yield from, krótka historia async/await</p></div>
-  <div class="ag"><b>2</b>async / await i pętla zdarzeń<p>korutyna, awaitable, event loop, wielozadaniowość kooperacyjna</p></div>
-  <div class="ag"><b>3</b>Zadania współbieżne<p>create_task, gather, TaskGroup, timeout, anulowanie</p></div>
-  <div class="ag"><b>4</b>Pułapki i ekosystem<p>blokowanie pętli, wyścigi, Lock / Semaphore / Queue, async for, biblioteki, Future vs Promise</p></div>
+  <div class="ag"><b>1</b>Szeregi czasowe<p>czym są, składowe (trend, sezonowość, szum), stacjonarność, autokorelacja, narzędzia pandas</p></div>
+  <div class="ag"><b>2</b>Prognozowanie<p>podział w czasie, błędy MAE i MAPE, prognozy bazowe, wygładzanie wykładnicze, ARIMA, Prophet</p></div>
+  <div class="ag"><b>3</b>Darts od zera<p>TimeSeries, fit/predict, NaiveSeasonal, metryki, podział train/test, lags</p></div>
+  <div class="ag"><b>4</b>Darts w praktyce<p>Holt-Winters, backtesting, modele ML i sieci, anomalie, CUSUM, Streamz</p></div>
 </div>
-<div class="note"><p><strong>Dlaczego to na tym przedmiocie?</strong></p>
-<p class="fragment">Wątki (wykład 3) i pule wątków (wykład 7) dobrze działają dla kilkudziesięciu zadań. Serwer obsługujący tysiące połączeń albo klient czytający setki strumieni czujników potrzebuje lżejszego mechanizmu.</p>
-<p class="fragment">Na pętli zdarzeń działają biblioteki strumieniowe z dalszej części semestru: Streamz (pętla Tornado / asyncio) i asynchroniczni klienci Kafki.</p></div>
+<div class="note"><p><strong>Co już znamy:</strong> strumień danych z czujników (wykład 8) i model uczony po jednym zdarzeniu (River, wykład 9). Dziś patrzymy na te same dane jak na <strong>szereg czasowy</strong>: całą historię, którą analizujemy naraz, w oknach.</p></div>
 </div>
-<aside class="notes">Wykład zdalny: pytania ze slajdów "Sprawdź się" (i quizy na slajdach z kodem) zadawaj na czacie Teams, zanim klikniesz odpowiedź. Symulacje warto uruchamiać na udostępnionym ekranie krok po kroku, pytając, co stanie się w następnym kroku.</aside>
+<aside class="notes">Wykład 9 to uczenie online, dziś podejście wsadowe na oknach historii. Darts (Unit8) to aktywnie rozwijana biblioteka z jednym API dla modeli statystycznych, uczenia maszynowego i sieci neuronowych.</aside>
 </section>
-<section data-background-color="#ffffff" data-keywords="Generatory">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Przypomnienie: generatory (wykład 2)</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-def find_letter_occurrences(words, letter):
-    for word in words:
-        yield word.count(letter)
 
-output = find_letter_occurrences(["apple", "banana", "cherry"], "a")
-print(output)
-print(next(output))
-print(next(output))
-print(next(output))
-print(next(output))
-</code></pre>
-<pre class="out">&lt;generator object find_letter_occurrences at 0x7f80397857e0&gt;
-1
-3
-0
-Traceback (most recent call last):
-  ...
-StopIteration</pre>
-</div>
-<div>
-<ul class="points side">
-<li>Funkcja z <code>yield</code> po wywołaniu zwraca <strong>obiekt generatora</strong>, a jej ciało jeszcze się nie wykonuje.</li>
-<li><code>next()</code> uruchamia ciało do najbliższego <code>yield</code>. Generator zostaje <strong>wstrzymany</strong> razem ze zmiennymi lokalnymi.</li>
-<li>Koniec ciała (albo <code>return</code>) zgłasza <code>StopIteration</code>; pętla <code>for</code> obsługuje go za nas.</li>
-</ul>
-<div class="note fragment"><p>Funkcję, którą można <strong>wstrzymać i wznowić</strong> w środku, nazywamy <strong>korutyną</strong> (coroutine, współprogram). Generator to już prawie korutyna: brakuje mu tylko możliwości przyjmowania danych przy wznowieniu.</p></div>
-</div>
-</div>
-</div>
-<aside class="notes">Oryginalnie 5 slajdów o yield; scalone w jeden, bo generatory były szczegółowo na wykładzie 2 (symulacja "Generator krok po kroku").</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Generator, który przyjmuje dane: send()</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap"><code class="language-python" data-trim data-noescape data-line-numbers="|4|9|10-12|13">
-def srednia():
-    suma, n, avg = 0, 0, None
-    while True:
-        x = yield avg          # yield zwraca avg i ODBIERA x
-        suma, n = suma + x, n + 1
-        avg = suma / n
-
-s = srednia()
-next(s)                        # "rozruch": dojdź do pierwszego yield
-print(s.send(10))
-print(s.send(20))
-print(s.send(60))
-s.close()                      # GeneratorExit wewnątrz generatora
-</code></pre>
-<pre class="out">10.0
-15.0
-30.0</pre>
-</div>
-<div>
-<ul class="points side">
-<li><code>x = yield avg</code>: <code>yield</code> jest <strong>wyrażeniem</strong> (PEP 342). Oddaje <code>avg</code> i przy wznowieniu zwraca wartość z <code>send()</code>.</li>
-<li><code>send(v)</code> = wznów i podstaw <code>v</code>; <code>next(g)</code> to <code>g.send(None)</code>. <code>close()</code> i <code>throw()</code> wstrzykują wyjątek w miejscu wstrzymania.</li>
-</ul>
-<div class="quiz compact"><p class="q">Co się stanie, gdy pominiemy <code>next(s)</code> i od razu wywołamy <code>s.send(10)</code>?</p><div class="opts"><button class="opt" data-ok="0">zwróci 10.0</button><button class="opt" data-ok="1">TypeError</button><button class="opt" data-ok="0">zwróci None</button></div><p class="explain">Świeży generator nie stoi jeszcze na żadnym <code>yield</code>, więc nie ma gdzie podstawić wartości: <code>TypeError: can't send non-None value to a just-started generator</code>. Stąd „rozruch” przez <code>next()</code>.</p></div>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Funkcja a korutyna (subroutine vs coroutine)</strong></span></p></div>
+<section data-background-color="#ffffff" data-keywords="Szereg czasowy">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Co to jest szereg czasowy?</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="cols wr">
 <div>
-<p class="lead">Korutyny (Conway, 1963) <strong>uogólniają podprogramy</strong>: oprócz wejścia na początku i wyjścia przez <code>return</code> mają dowolnie wiele punktów <strong>wstrzymania i wznowienia</strong>.</p>
+<p class="lead"><strong>Szereg czasowy</strong> to ciąg pomiarów uporządkowanych w czasie: <code>(t₁, y₁), (t₂, y₂), …</code></p>
 <ul class="points side">
-<li class="fragment">To, kiedy oddać sterowanie, wybiera <strong>sama korutyna</strong> (<code>await</code>, <code>yield</code>). To wielozadaniowość <strong>bez wywłaszczania</strong> (kooperacyjna).</li>
-<li class="fragment">Wątki z wykładów 1 i 3 przełącza <strong>system operacyjny</strong> w dowolnym momencie.</li>
+<li>Kolejność ma znaczenie: wartość dziś zależy od wartości wczoraj. Tasowanie wierszy niszczy informację.</li>
+<li>Najczęściej pomiary są <strong>regularne</strong> (co minutę, dzień, miesiąc). Nieregularne zdarzenia zwykle najpierw agregujemy do stałej częstotliwości.</li>
+<li><strong>Jednowymiarowy</strong> (jedna wielkość, np. temperatura) albo <strong>wielowymiarowy</strong> (kilka wielkości naraz: temperatura, wilgotność, nasłonecznienie).</li>
 </ul>
 </div>
-<svg class="diagram" viewBox="0 0 680 300" role="img" aria-label="Funkcja wykonuje się od wywołania do return. Korutyna wraca do wywołującego przy każdym await lub yield i jest później wznawiana.">
-<defs><marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c00000"/></marker></defs>
-<text x="145" y="18" text-anchor="middle" font-weight="bold">Funkcja (podprogram)</text>
-<text x="455" y="18" text-anchor="middle" font-weight="bold">Korutyna</text>
-<g fill="#666" style="font-size:14px" text-anchor="middle"><text x="70" y="42">wywołujący</text><text x="220" y="42">funkcja</text><text x="370" y="42">wywołujący</text><text x="540" y="42">korutyna</text></g>
-<g stroke="#1a73d9" stroke-width="2" stroke-dasharray="4 5" opacity=".5"><line x1="70" y1="48" x2="70" y2="292"/><line x1="220" y1="48" x2="220" y2="292"/><line x1="370" y1="48" x2="370" y2="292"/><line x1="540" y1="48" x2="540" y2="292"/></g>
-<polyline points="70,52 70,80 220,68 220,236 70,254 70,288" fill="none" stroke="#c00000" stroke-width="3" marker-end="url(#arC)"/>
-<polyline points="370,52 370,80 540,66 540,96 370,96 370,136 540,122 540,152 370,152 370,192 540,178 540,222 370,222 370,288" fill="none" stroke="#c00000" stroke-width="3" marker-end="url(#arC)"/>
-<g style="font-size:14px"><text x="78" y="100">wywołanie</text><text x="228" y="250">return</text>
-<text x="362" y="86" text-anchor="end">start</text><text x="362" y="142" text-anchor="end">wznowienie</text><text x="362" y="198" text-anchor="end">wznowienie</text>
-<text x="548" y="100">await / yield</text><text x="548" y="156">await / yield</text><text x="548" y="226">return</text></g>
+<div>
+<table class="simple">
+<tr><th>dziedzina</th><th>przykład</th><th>częstotliwość</th></tr>
+<tr><td>IoT, szklarnie</td><td>temperatura i wilgotność</td><td>co 1 min</td></tr>
+<tr><td>serwery</td><td>zużycie CPU, liczba zapytań</td><td>co 10 s</td></tr>
+<tr><td>handel</td><td>sprzedaż produktu</td><td>dzienna</td></tr>
+<tr><td>energetyka</td><td>zapotrzebowanie na prąd</td><td>co 15 min</td></tr>
+<tr><td>transport</td><td>pasażerowie linii lotniczych</td><td>miesięczna</td></tr>
+</table>
+<p class="small">Typowe pytania: co będzie dalej (<strong>prognoza</strong>), czy dzieje się coś dziwnego (<strong>anomalia</strong>), czy coś się zmieniło (<strong>punkt zmiany</strong>), jak opisać szereg liczbami (<strong>cechy</strong>).</p>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Strumień a szereg">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Strumień danych a szereg czasowy</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<svg class="diagram" viewBox="0 0 1180 150" style="width:100%;height:150px" role="img" aria-label="Strumień zdarzeń trafia do okna, okno staje się szeregiem czasowym analizowanym przez Darts albo zdarzenie trafia do modelu online River">
+<defs><marker id="ar11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666"/></marker></defs>
+<rect x="10" y="45" width="220" height="60" rx="8" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="120" y="72" text-anchor="middle" font-weight="bold">strumień zdarzeń</text><text x="120" y="94" text-anchor="middle" style="font-size:15px" fill="#666">MQTT, Kafka, Streamz</text>
+<line x1="235" y1="60" x2="395" y2="30" stroke="#666" stroke-width="2" marker-end="url(#ar11)"/>
+<line x1="235" y1="90" x2="395" y2="120" stroke="#666" stroke-width="2" marker-end="url(#ar11)"/>
+<rect x="400" y="5" width="300" height="55" rx="8" fill="#f3faee" stroke="#53ae12" stroke-width="2"/><text x="550" y="29" text-anchor="middle" font-weight="bold">każde zdarzenie osobno</text><text x="550" y="50" text-anchor="middle" style="font-size:15px" fill="#666">model online, np. River</text>
+<rect x="400" y="92" width="300" height="55" rx="8" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="550" y="116" text-anchor="middle" font-weight="bold">okno ostatnich N pomiarów</text><text x="550" y="137" text-anchor="middle" style="font-size:15px" fill="#666">szereg czasowy</text>
+<line x1="705" y1="120" x2="800" y2="120" stroke="#666" stroke-width="2" marker-end="url(#ar11)"/>
+<rect x="805" y="92" width="365" height="55" rx="8" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="987" y="116" text-anchor="middle" font-weight="bold">analiza całego okna</text><text x="987" y="137" text-anchor="middle" style="font-size:15px" fill="#666">Darts: prognoza, anomalie, wzrosty i spadki</text>
 </svg>
-</div>
-</div>
-<aside class="notes">Diagram przerysowany z oryginalnego slajdu (obraz Caller/Function/Coroutine) z nazwami z Pythona zamiast "suspend/resume/destroy".</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Od yield from do async/await</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="tl">
-<div><b>2.5</b>PEP 342<br><code>send()</code>, <code>yield</code> jako wyrażenie</div>
-<div><b>3.3</b>PEP 380<br><code>yield from</code></div>
-<div><b>3.4</b><code>asyncio</code> i <code>@asyncio.coroutine</code></div>
-<div><b>3.5</b>PEP 492<br><code>async def</code>, <code>await</code></div>
-<div><b>3.6</b>PEP 525<br>generatory asynchroniczne</div>
-<div><b>3.7</b><code>asyncio.run()</code>, <code>create_task()</code></div>
-<div><b>3.11</b><code>TaskGroup</code>, <code>timeout()</code>; usunięto <code>@asyncio.coroutine</code></div>
-</div>
-<div class="cols">
-<div>
-<p class="small">Styl Pythona 3.4 (korutyny oparte na generatorach):</p>
-<pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-@asyncio.coroutine             # styl Pythona 3.4
-def stary():
-    yield from asyncio.sleep(1)
-</code></pre>
-<pre class="out sm">AttributeError: module 'asyncio' has no
-attribute 'coroutine'. Did you mean: 'coroutines'?</pre>
-</div>
-<div>
-<p class="small">Styl współczesny:</p>
-<pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-async def nowy():
-    await asyncio.sleep(1)
-</code></pre>
-<div class="note warn"><p>Korutyny oparte na generatorach były przestarzałe od 3.8 i zostały <strong>usunięte w Pythonie 3.11</strong>. W starszych tutorialach wciąż je spotkamy, razem z <code>loop.run_until_complete()</code>.</p></div>
-</div>
-</div>
-</div>
-<aside class="notes">Na oryginalnym slajdzie był cytat z dokumentacji 3.8 ("scheduled for removal in Python 3.10"). Faktycznie usunięto je w 3.11.</aside>
-</section>
-<section data-background-color="#ffffff" data-keywords="Asynchroniczność">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Przetwarzanie asynchroniczne</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el img" style="left:14.446%;top:19.065%;width:69.021%;height:79.261%;"><img src="images/image-RvmsVxNs.jpeg" alt=""></div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Synchronicznie i asynchronicznie</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<svg class="diagram" viewBox="0 0 985 262" role="img" aria-label="Synchronicznie: ciasto, zupa i sałatka po kolei, 100 minut. Asynchronicznie: kucharz pracuje, gdy coś się piecze lub gotuje, 50 minut."><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e8f0fe"/><line x1="0" y1="0" x2="0" y2="8" stroke="#1a73d9" stroke-width="2" opacity=".35"/></pattern></defs><text x="0" y="18" font-weight="bold">Synchronicznie: 100 min</text><text x="130" y="47" text-anchor="end" style="font-size:15px">kucharz</text><rect x="140" y="28" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="180.0" y="47" text-anchor="middle" style="font-size:14px" fill="#fff">ciasto</text><rect x="220" y="28" width="320" height="26" rx="3" fill="url(#hatch)" stroke="#1a73d9" stroke-width="1.5"/><text x="380.0" y="47" text-anchor="middle" style="font-size:14px" fill="#1f2a30">pieczenie (czekanie)</text><rect x="540" y="28" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="580.0" y="47" text-anchor="middle" style="font-size:14px" fill="#fff">zupa</text><rect x="620" y="28" width="240" height="26" rx="3" fill="url(#hatch)" stroke="#1a73d9" stroke-width="1.5"/><text x="740.0" y="47" text-anchor="middle" style="font-size:14px" fill="#1f2a30">gotowanie</text><rect x="860" y="28" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="900.0" y="47" text-anchor="middle" style="font-size:14px" fill="#fff">sałatka</text><text x="0" y="96" font-weight="bold">Asynchronicznie: 50 min</text><text x="130" y="125" text-anchor="end" style="font-size:15px">ciasto</text><rect x="140" y="106" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="180.0" y="125" text-anchor="middle" style="font-size:14px" fill="#fff">praca</text><rect x="220" y="106" width="320" height="26" rx="3" fill="url(#hatch)" stroke="#1a73d9" stroke-width="1.5"/><text x="380.0" y="125" text-anchor="middle" style="font-size:14px" fill="#1f2a30">pieczenie</text><text x="130" y="159" text-anchor="end" style="font-size:15px">zupa</text><rect x="220" y="140" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="260.0" y="159" text-anchor="middle" style="font-size:14px" fill="#fff">praca</text><rect x="300" y="140" width="240" height="26" rx="3" fill="url(#hatch)" stroke="#1a73d9" stroke-width="1.5"/><text x="420.0" y="159" text-anchor="middle" style="font-size:14px" fill="#1f2a30">gotowanie</text><text x="130" y="193" text-anchor="end" style="font-size:15px">sałatka</text><rect x="300" y="174" width="80" height="26" rx="3" fill="#53ae12" stroke="#2d6a0a" stroke-width="1.5"/><text x="340.0" y="193" text-anchor="middle" style="font-size:14px" fill="#fff">praca</text><line x1="540" y1="24" x2="540" y2="212" stroke="#666" stroke-dasharray="4 4"/><text x="540" y="228" text-anchor="middle" fill="#666" style="font-size:14px">50 min</text><line x1="940" y1="24" x2="940" y2="212" stroke="#666" stroke-dasharray="4 4"/><text x="940" y="228" text-anchor="middle" fill="#666" style="font-size:14px">100 min</text><rect x="140" y="240" width="22" height="16" fill="#53ae12"/><text x="170" y="254" style="font-size:14px">praca kucharza (procesor)</text><rect x="400" y="240" width="22" height="16" fill="url(#hatch)" stroke="#1a73d9"/><text x="430" y="254" style="font-size:14px">czekanie (wejście/wyjście): kucharz może robić coś innego</text></svg>
-<div class="cols">
-<p class="lead fragment"><strong>Synchronicznie</strong> zadania wykonują się <strong>po kolei</strong>: czekając na piekarnik, kucharz stoi i patrzy.</p>
-<p class="lead fragment"><strong>Asynchronicznie</strong> zadanie, które <strong>czeka</strong>, oddaje sterowanie, a „dzwonek piekarnika” (zdarzenie) mówi, kiedy do niego wrócić.</p>
-</div>
-<p class="small fragment">Uwaga: kucharz jest <strong>jeden</strong> i nigdy nie robi dwóch rzeczy naraz (zielone bloki się nie nakładają). Zysk biorą się wyłącznie z nakładania się czekania, więc asyncio przyspiesza programy, które głównie <strong>czekają</strong> (sieć, dysk, baza danych: <em>I/O-bound</em>), a nie liczą (<em>CPU-bound</em>).</p>
-</div>
-<aside class="notes">Scalone dwa oryginalne slajdy tekstowe (definicja + analogia z pieczeniem ciasta) i dodany diagram osi czasu.</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Wielozadaniowość kooperacyjna</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<svg class="diagram" viewBox="0 0 960 250" role="img" aria-label="Wątki przełączane przez system w dowolnym miejscu; korutyny przełączają się tylko w punktach await."><text x="0" y="18" font-weight="bold">Wątki: wywłaszczanie (preemptive)</text><text x="110" y="46" text-anchor="end" class="mono" style="font-size:15px">T1</text><rect x="120" y="28" width="95" height="24" rx="3" fill="#1a73d9"/><rect x="280" y="28" width="140" height="24" rx="3" fill="#1a73d9"/><rect x="540" y="28" width="50" height="24" rx="3" fill="#1a73d9"/><rect x="710" y="28" width="170" height="24" rx="3" fill="#1a73d9"/><text x="110" y="78" text-anchor="end" class="mono" style="font-size:15px">T2</text><rect x="215" y="60" width="65" height="24" rx="3" fill="#e8710a"/><rect x="420" y="60" width="120" height="24" rx="3" fill="#e8710a"/><rect x="590" y="60" width="120" height="24" rx="3" fill="#e8710a"/><rect x="880" y="60" width="70" height="24" rx="3" fill="#e8710a"/><text x="215" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="280" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="420" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="540" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="590" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="710" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="880" y="104" text-anchor="middle" fill="#d93025" style="font-size:16px">⚡</text><text x="960" y="18" text-anchor="end" fill="#666" style="font-size:14px">⚡ system przełącza w dowolnej instrukcji</text><text x="0" y="140" font-weight="bold">Korutyny: kooperacja (cooperative)</text><text x="110" y="168" text-anchor="end" class="mono" style="font-size:15px">A</text><rect x="120" y="150" width="140" height="24" rx="3" fill="#1a73d9"/><rect x="450" y="150" width="90" height="24" rx="3" fill="#1a73d9"/><rect x="720" y="150" width="230" height="24" rx="3" fill="#1a73d9"/><text x="110" y="200" text-anchor="end" class="mono" style="font-size:15px">B</text><rect x="260" y="182" width="190" height="24" rx="3" fill="#e8710a"/><rect x="540" y="182" width="180" height="24" rx="3" fill="#e8710a"/><text x="260" y="226" text-anchor="middle" class="mono" fill="#2d6a0a" style="font-size:13px">await</text><text x="450" y="226" text-anchor="middle" class="mono" fill="#2d6a0a" style="font-size:13px">await</text><text x="540" y="226" text-anchor="middle" class="mono" fill="#2d6a0a" style="font-size:13px">await</text><text x="720" y="226" text-anchor="middle" class="mono" fill="#2d6a0a" style="font-size:13px">await</text><text x="960" y="140" text-anchor="end" fill="#666" style="font-size:14px">przełączenie tylko w miejscach oznaczonych await</text></svg>
 <div class="cols">
 <ul class="points side">
-<li class="fragment"><strong>asyncio</strong> działa w <strong>jednym wątku</strong>. Przełączenia są widoczne w kodzie: każde <code>await</code> to miejsce, w którym może ruszyć inne zadanie.</li>
-<li class="fragment">Między dwoma <code>await</code> nikt nam nie przerwie, więc wiele wyścigów z wykładu 4 po prostu znika.</li>
+<li><strong>Online</strong> (wykład 9): stan modelu zmienia się po każdym zdarzeniu, dane są zapominane.</li>
+<li><strong>Wsadowo na oknach</strong> (dziś): bierzemy historię, np. ostatnie 7 dni, i liczymy na niej dokładniejsze, droższe metody. Powtarzamy co jakiś czas.</li>
 </ul>
-<ul class="points side">
-<li class="fragment">Korutyna, która długo nie dochodzi do <code>await</code> (pętla obliczeń, <code>time.sleep</code>), <strong>zatrzymuje wszystkie</strong> pozostałe.</li>
-<li class="fragment">Korutyna kosztuje ok. 1–2 KB pamięci, wątek ma osobny stos (domyślnie do 8 MB wirtualnej pamięci w Linuksie). Sto tysięcy korutyn to nic niezwykłego.</li>
-</ul>
+<div class="quiz compact"><p class="q">Chcesz co noc przygotować prognozę zużycia prądu na jutro, na podstawie dwóch lat historii. Które podejście pasuje lepiej?</p><div class="opts"><button class="opt" data-ok="1">wsadowe na oknie historii</button><button class="opt" data-ok="0">model online, aktualizacja co zdarzenie</button></div><p class="explain">Wynik potrzebny raz na dobę, a cała historia jest dostępna. Można policzyć dokładny model na pełnym oknie. Online przydaje się, gdy decyzja zapada przy każdym zdarzeniu.</p></div>
 </div>
 </div>
+<aside class="notes">Okna znamy z wykładu 8 (sliding_window, timed_window) i z Flinka. Szereg czasowy to po prostu zawartość okna z zachowaną kolejnością i znacznikami czasu.</aside>
 </section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Korutyny - asyncio</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el img" style="left:16.051%;top:19.075%;width:61.454%;height:80.930%;"><img src="images/image-KmXkvcfc.jpg" alt=""></div>
-</section>
-<section data-background-color="#ffffff" data-keywords="async await">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Korutyna: async def</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<p class="lead">Korutynę definiujemy przez <code>async def</code>. Tak jak wywołanie generatora zwraca obiekt generatora, wywołanie korutyny zwraca <strong>obiekt korutyny</strong>, a jej ciało <strong>jeszcze się nie wykonuje</strong>.</p>
-<pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-async def coroutine_add(a: int, b: int) -&gt; int:
-    return a + b
 
-def add(a: int, b: int) -&gt; int:
-    return a + b
-
-function_result = add(1, 1)
-coroutine_result = coroutine_add(1, 1)
-
-print(f"Function result is {function_result}, type {type(function_result)}")
-print(f"Coroutine result is {coroutine_result}, type {type(coroutine_result)}")
-</code></pre>
-<pre class="out">Function result is 2, type &lt;class 'int'&gt;
-Coroutine result is &lt;coroutine object coroutine_add at 0x7f3fe68a1b40&gt;, type &lt;class 'coroutine'&gt;
-&lt;sys&gt;:0: RuntimeWarning: coroutine 'coroutine_add' was never awaited</pre>
-<div class="cols">
-<div class="note fragment"><p>Funkcja zdefiniowana przez <code>async def</code> jest korutyną <strong>zawsze</strong>, nawet jeśli w środku nie ma żadnego <code>await</code>.</p></div>
-<div class="note warn fragment"><p>Ostrzeżenie <code>was never awaited</code> prawie zawsze oznacza błąd: zapomniany <code>await</code>. Korutyna, której nikt nie uruchomił, po cichu nic nie zrobiła.</p></div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>await i obiekty awaitable</strong></span></p></div>
+<section data-background-color="#ffffff" data-keywords="Składowe">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Składowe szeregu: trend, sezonowość, szum</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="cols wl">
 <div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-async def nested():
-    return 42
-
-async def main():
-    nested()               # tylko tworzy obiekt korutyny, NIC się nie wykona
-    print(await nested())  # await uruchamia korutynę i czeka na wynik
-
-asyncio.run(main())
-</code></pre>
-<pre class="out sm">nested.py:7: RuntimeWarning: coroutine 'nested' was never awaited
-  nested()               # tylko tworzy obiekt korutyny, NIC się nie wykona
-RuntimeWarning: Enable tracemalloc to get the object allocation traceback
-42</pre>
-<div class="note warn"><p><code>await</code> wolno pisać tylko wewnątrz <code>async def</code>. Instrukcja <code>await main()</code> na najwyższym poziomie skryptu to <code>SyntaxError: 'await' outside function</code>. Działa tylko w Jupyterze i w REPL <code>python -m asyncio</code>, które mają już uruchomioną pętlę zdarzeń.</p></div>
+<svg class="diagram" viewBox="0 0 700 300" style="width:100%;height:300px" role="img" aria-label="Szereg AirPassengers rozłożony na trend i sezonowość" id="compsvg"></svg>
+<p class="cap">Pasażerowie linii lotniczych 1949–1960 (tysiące, miesięcznie): rosnący trend i sezonowość roczna, której amplituda rośnie razem z poziomem.</p>
 </div>
 <div>
-<p class="lead"><code>await x</code> wstrzymuje bieżącą korutynę do chwili, gdy <code>x</code> będzie gotowe, i zwraca jego wynik.</p>
-<p class="lead">Obiekt jest <strong>awaitable</strong>, jeśli można go użyć w <code>await</code>. Trzy główne rodzaje:</p>
 <ul class="points side">
-<li><strong>korutyny</strong> (<code>async def</code>),</li>
-<li><strong>zadania</strong> (<code>asyncio.Task</code>): korutyny zaplanowane w pętli zdarzeń,</li>
-<li><strong>future</strong> (<code>asyncio.Future</code>): „miejsce” na wynik, który pojawi się później.</li>
+<li><strong>Trend</strong> <code>T</code>: długookresowy kierunek (wzrost liczby klientów).</li>
+<li><strong>Sezonowość</strong> <code>S</code>: wzorzec o stałym okresie (doba, tydzień, rok).</li>
+<li><strong>Cykl</strong>: wahania bez stałego okresu (koniunktura gospodarcza).</li>
+<li><strong>Reszta (szum)</strong> <code>R</code>: to, czego nie wyjaśniają pozostałe składowe.</li>
 </ul>
+<table class="simple">
+<tr><th>model</th><th>wzór</th><th>kiedy</th></tr>
+<tr><td>addytywny</td><td><code>y = T + S + R</code></td><td>wahania sezonowe stałej wielkości</td></tr>
+<tr><td>multiplikatywny</td><td><code>y = T · S · R</code></td><td>wahania rosną z poziomem</td></tr>
+</table>
 </div>
 </div>
 </div>
-<aside class="notes">Oryginalny przykład kończył się "await main()" na najwyższym poziomie, co w zwykłym skrypcie jest błędem składni (działa tylko w Jupyterze). Poprawione na asyncio.run(main()).</aside>
+<aside class="notes">AirPassengers to klasyczny przykład modelu multiplikatywnego. Po logarytmie staje się addytywny: log y = log T + log S + log R.</aside>
 </section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sprawdź się</strong></span></p></div>
+
+<section data-background-color="#ffffff" data-keywords="Symulacja dekompozycji">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Symulacja: z czego składa się szereg?</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="quiz multi compact"><p class="q">Które z poniższych można użyć w <code>await ...</code>? (zaznacz wszystkie)</p><div class="opts"><button class="opt" data-ok="1"><code>asyncio.sleep(1)</code></button><button class="opt" data-ok="0"><code>asyncio.sleep</code></button><button class="opt" data-ok="1"><code>asyncio.create_task(f())</code></button><button class="opt" data-ok="0"><code>(x for x in range(3))</code></button><button class="opt" data-ok="1"><code>loop.create_future()</code></button><button class="opt" data-ok="0"><code>concurrent.futures.Future()</code></button></div><button class="btn check">Sprawdź</button><p class="explain"><code>asyncio.sleep(1)</code> to obiekt korutyny, <code>create_task</code> zwraca <code>Task</code>, a <code>create_future</code> zwraca <code>asyncio.Future</code>. Sama funkcja <code>asyncio.sleep</code> (bez wywołania) i zwykły generator nie są awaitable. <code>Future</code> z <code>concurrent.futures</code> (wykład 7) też nie: trzeba go opakować przez <code>asyncio.wrap_future()</code>.</p></div>
-<div class="cols wr">
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-async def f(x):
-    print("start", x)
-    await asyncio.sleep(0)
-    print("koniec", x)
-
-async def main():
-    await asyncio.gather(f(1), f(2))
-
-asyncio.run(main())
-</code></pre>
-<div class="quiz compact"><p class="q">Co wypisze ten program?</p><div class="opts"><button class="opt" data-ok="0">start 1, koniec 1, start 2, koniec 2</button><button class="opt" data-ok="1">start 1, start 2, koniec 1, koniec 2</button><button class="opt" data-ok="0">kolejność jest losowa</button></div><p class="explain"><code>await asyncio.sleep(0)</code> nie czeka, ale <strong>oddaje sterowanie</strong> pętli zdarzeń, więc rusza drugie zadanie. Kolejność jest deterministyczna: pętla obsługuje gotowe zadania w kolejności FIFO.</p></div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Event loop">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Pętla zdarzeń (event loop)</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wr">
-<div>
-<p class="lead">Pętla zdarzeń to rdzeń asyncio: w <strong>jednym wątku</strong> uruchamia zadania, obsługuje sieć i podprocesy.</p>
-<ul class="points side">
-<li class="fragment">Zadanie działa, aż dojdzie do <code>await</code> na czymś, co nie jest gotowe. Wtedy wraca do pętli.</li>
-<li class="fragment">Gdy nic nie jest gotowe, pętla śpi w <code>epoll</code> do najbliższego zdarzenia lub budzika.</li>
-<li class="fragment"><code>asyncio.run(main())</code> tworzy pętlę, uruchamia <code>main()</code> i zamyka pętlę.</li>
-</ul>
-</div>
-<div>
-<svg class="diagram" viewBox="0 0 520 330" role="img" aria-label="Pętla zdarzeń: bierze zadanie z kolejki gotowych, uruchamia je do najbliższego await, zadanie czeka na budzik lub gniazdo, selector budzi je i wraca do kolejki gotowych.">
-<defs><marker id="arL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#53ae12"/></marker></defs>
-<rect x="150" y="8" width="220" height="74" rx="10" fill="#e6f4da" stroke="#53ae12" stroke-width="2"/>
-<text x="260" y="32" text-anchor="middle" font-weight="bold" style="font-size:16px">kolejka gotowych</text>
-<rect x="190" y="44" width="40" height="28" rx="4" fill="#1a73d9"/><text x="210" y="64" text-anchor="middle" fill="#fff">A</text>
-<rect x="240" y="44" width="40" height="28" rx="4" fill="#e8710a"/><text x="260" y="64" text-anchor="middle" fill="#fff">B</text>
-<rect x="290" y="44" width="40" height="28" rx="4" fill="#999"/><text x="310" y="64" text-anchor="middle" fill="#fff">C</text>
-<rect x="330" y="128" width="185" height="76" rx="10" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/>
-<text x="422" y="156" text-anchor="middle" style="font-size:16px">uruchom zadanie</text><text x="422" y="180" text-anchor="middle" style="font-size:16px">do najbliższego <tspan class="mono">await</tspan></text>
-<rect x="150" y="248" width="220" height="74" rx="10" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/>
-<text x="260" y="276" text-anchor="middle" style="font-size:16px">czekające: budziki (sleep),</text><text x="260" y="300" text-anchor="middle" style="font-size:16px">gniazda, potoki, procesy</text>
-<rect x="5" y="128" width="185" height="76" rx="10" fill="#f1f3f4" stroke="#666" stroke-width="2"/>
-<text x="97" y="156" text-anchor="middle" style="font-size:16px">selector (epoll):</text><text x="97" y="180" text-anchor="middle" style="font-size:16px">co jest już gotowe?</text>
-<path d="M372,50 Q430,60 425,124" fill="none" stroke="#53ae12" stroke-width="3" marker-end="url(#arL)"/>
-<path d="M425,206 Q430,280 374,285" fill="none" stroke="#53ae12" stroke-width="3" marker-end="url(#arL)"/>
-<path d="M148,285 Q90,280 95,208" fill="none" stroke="#53ae12" stroke-width="3" marker-end="url(#arL)"/>
-<path d="M95,126 Q90,55 146,50" fill="none" stroke="#53ae12" stroke-width="3" marker-end="url(#arL)"/>
-<text x="448" y="252" class="mono" style="font-size:15px">await</text>
-<text x="84" y="104" text-anchor="end" style="font-size:15px">zdarzenie</text>
-<text x="260" y="170" text-anchor="middle" fill="#666" style="font-size:15px">1 wątek</text>
-</svg>
-<div class="note warn fragment"><p>W korutynie pętlę pobieramy przez <code>asyncio.get_running_loop()</code>. Stary wzorzec <code>asyncio.get_event_loop()</code> + <code>run_until_complete()</code> bez działającej pętli daje <code>DeprecationWarning</code> (3.12–3.13), a od 3.14 <code>RuntimeError</code>.</p></div>
-</div>
-</div>
-</div>
-<aside class="notes">Oryginalny slajd zalecał get_event_loop(), co jest przestarzałe. Jupyter (laboratoria) ma już działającą pętlę: tam piszemy "await main()", a asyncio.run() zgłosi "cannot be called from a running event loop".</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Pętla zdarzeń krok po kroku</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="sim" id="loopsim">
+<div class="sim" id="decsim">
   <div class="simctl">
-    <button class="btn" data-act="step">Krok</button>
-    <button class="btn ghost" data-act="reset">Reset</button>
-    <label><input type="radio" name="loopmode" value="async" checked> <code>await asyncio.sleep(czas)</code></label>
-    <label><input type="radio" name="loopmode" value="block"> <code>time.sleep(czas)</code></label>
+    <label>trend: <input type="range" class="dt" min="0" max="2" step="0.1" value="0.8"></label>
+    <label>amplituda sezonu: <input type="range" class="ds" min="0" max="40" step="1" value="20"></label>
+    <label>szum: <input type="range" class="dn" min="0" max="20" step="1" value="5"></label>
+    <label>okres: <select class="dp"><option value="7">7 (tydzień)</option><option value="12" selected>12 (rok)</option><option value="24">24 (doba)</option></select></label>
+    <label><input type="checkbox" class="dm"> multiplikatywny</label>
+    <button class="btn ghost" data-act="noise">nowy szum</button>
   </div>
-  <div class="cols">
+  <div class="cols wl">
+    <svg class="dplot" viewBox="0 0 700 330" style="width:100%;height:330px"></svg>
     <div>
-      <ol class="steps"></ol>
-      <p class="msg"></p>
-    </div>
-    <div>
-      <div class="lstate">
-        <div class="row"><span class="lbl">zegar</span><b class="clock">t = 0 s</b> <span class="lstat"></span></div>
-        <div class="row"><span class="lbl">wykonuje się</span><span class="run"></span></div>
-        <div class="row"><span class="lbl">gotowe</span><span class="ready"></span></div>
-        <div class="row"><span class="lbl">czekają</span><span class="wait"></span></div>
-      </div>
-      <pre class="console"></pre>
+      <svg class="aplot" viewBox="0 0 470 230" style="width:100%;height:230px"></svg>
+      <p class="small dexp"></p>
     </div>
   </div>
 </div>
 </div>
-<aside class="notes">Najpierw wariant z asyncio.sleep, przed każdym krokiem pytanie: które zadanie ruszy teraz? Potem przełącz na time.sleep: całość trwa 3 s zamiast 2 s.</aside>
+<aside class="notes">Pokaż: sam szum (trend 0, sezon 0) daje ACF w paśmie. Sezon 12 daje szczyty przy opóźnieniu 12 i 24. Sam trend daje powoli malejące słupki: znak niestacjonarności. Tryb multiplikatywny: amplituda rośnie z trendem.</aside>
 </section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>asyncio.run i await po kolei</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|14-17|15|16|19-21">
-import asyncio
-import time
 
-async def fetch_data(data_id: int) -&gt; str:
-    print(f"Fetching data for ID {data_id}")
-    await asyncio.sleep(2)      # symulacja zapytania sieciowego
-    print(f"Data fetched for ID {data_id}")
-    return f"Data {data_id}"
-
-async def compute_result(value: int) -&gt; int:
-    await asyncio.sleep(1)      # symulacja innej operacji I/O
-    return value * 2
-
-async def process_data() -&gt; None:
-    data = await fetch_data(1)
-    result = await compute_result(5)
-    print(f"Result: {result}, processed: {data}")
-
-start = time.perf_counter()
-asyncio.run(process_data())
-print(f"Total time {time.perf_counter() - start:.2f} s")
-</code></pre>
-</div>
-<div>
-<pre class="out sm">Fetching data for ID 1
-Data fetched for ID 1
-Result: 10, processed: Data 1
-Total time 3.01 s</pre>
-<ul class="points side">
-<li><code>asyncio.run(process_data())</code> uruchamia pętlę zdarzeń i główną korutynę.</li>
-<li>Na <code>await</code> korutyna się zatrzymuje, a pętla może wykonywać inne zadania. Po zakończeniu oczekiwanej operacji wraca dokładnie w to samo miejsce.</li>
-</ul>
-<div class="note warn fragment"><p>Czas to <strong>3 s = 2 + 1</strong>. Dwa <code>await</code> jeden po drugim wykonują się <strong>sekwencyjnie</strong>, choć <code>compute_result(5)</code> wcale nie potrzebuje wyniku <code>fetch_data</code>. Samo <code>async</code> nic nie przyspiesza: potrzebujemy <strong>zadań</strong>.</p></div>
-</div>
-</div>
-</div>
-<aside class="notes">Kod i wynik były zrzutami ekranu z PyCharma. Dodany pomiar czasu, żeby pokazać, że kolejne await są sekwencyjne.</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zadania (create_task)</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|10-15|17">
-import asyncio
-import time
-
-async def fetch_data(data_id: int) -&gt; str:
-    print(f"Fetching data for ID {data_id}")
-    await asyncio.sleep(3)      # czekanie na odpowiedź serwera
-    print(f"Finished fetching data for ID {data_id}")
-    return f"Data {data_id}"
-
-async def main() -&gt; None:
-    # create_task: korutyna trafia do pętli zdarzeń i rusza
-    # przy najbliższym await
-    task1 = asyncio.create_task(fetch_data(1))
-    task2 = asyncio.create_task(fetch_data(2))
-    task3 = asyncio.create_task(fetch_data(3))
-
-    print(await task1, await task2, await task3)
-
-start = time.perf_counter()
-asyncio.run(main())
-print(f"Total time {time.perf_counter() - start:.4f} s")
-</code></pre>
-</div>
-<div>
-<pre class="out sm">Fetching data for ID 1
-Fetching data for ID 2
-Fetching data for ID 3
-Finished fetching data for ID 1
-Finished fetching data for ID 2
-Finished fetching data for ID 3
-Data 1 Data 2 Data 3
-Total time 3.0045 s</pre>
-<ul class="points side">
-<li><code>asyncio.create_task()</code> przekazuje korutynę pętli zdarzeń do uruchomienia „w tle” i zwraca uchwyt <code>Task</code>, którym można poczekać na wynik albo anulować zadanie.</li>
-<li class="fragment">3 zadania po 3 s trwają razem 3 s, a nie 9 s. Działają <strong>współbieżnie</strong> (concurrently), a nie <strong>równolegle</strong>: przez cały czas pracuje jeden wątek.</li>
-</ul>
-</div>
-</div>
-<div class="note warn fragment"><p>Pętla trzyma tylko <strong>słabe referencje</strong> do zadań. Zadanie utworzone przez samo <code>asyncio.create_task(f())</code>, bez przypisania, może zostać usunięte przez garbage collector w trakcie działania. Zachowujmy referencje (albo używajmy <code>TaskGroup</code>).</p></div>
-</div>
-<aside class="notes">Na oryginalnym slajdzie było "zarządzać wieloma operacjami równolegle"; poprawione na "współbieżnie". Kod był zrzutem ekranu bez pomiaru czasu, a wynik "Total time 3.0033" był wpisany obok.</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sekwencyjnie czy współbieżnie? Symulacja</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="sim" id="gsim">
-  <div class="simctl">
-    <label>wariant: <select class="mode">
-      <option value="seq">await po kolei</option>
-      <option value="task">create_task + await</option>
-      <option value="gather" selected>asyncio.gather</option>
-      <option value="tg">asyncio.TaskGroup</option>
-      <option value="block">gather + time.sleep</option>
-    </select></label>
-    <label>A: <select class="dA"><option>1</option><option>2</option><option selected>3</option><option>4</option></select> s</label>
-    <label>B: <select class="dB"><option selected>1</option><option>2</option><option>3</option><option>4</option></select> s</label>
-    <label>C: <select class="dC"><option>1</option><option selected>2</option><option>3</option><option>4</option></select> s</label>
-    <button class="btn" data-act="run">Uruchom</button>
-  </div>
-  <div class="cols wr">
-    <pre class="exo pycode"></pre>
-    <div>
-      <div class="glanes"></div>
-      <p class="gtotal"></p>
-    </div>
-  </div>
-  <p class="hint verdict"></p>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sprawdź się: ile to potrwa?</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cards">
-<div class="quiz card"><pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-async def a():
-    await asyncio.sleep(1)
-    await asyncio.sleep(2)
-</code></pre><div class="opts"><button class="opt" data-ok="0">1 s</button><button class="opt" data-ok="0">2 s</button><button class="opt" data-ok="1">3 s</button></div><p class="explain">3 s: dwa <code>await</code> po kolei to 1 + 2.</p></div>
-<div class="quiz card"><pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-async def b():
-    t = asyncio.create_task(
-        asyncio.sleep(2))
-    await asyncio.sleep(1)
-    await t
-</code></pre><div class="opts"><button class="opt" data-ok="0">1 s</button><button class="opt" data-ok="1">2 s</button><button class="opt" data-ok="0">3 s</button></div><p class="explain">2 s: zadanie <code>t</code> śpi już od początku, a <code>await t</code> po 1 s czeka tylko na pozostałą sekundę.</p></div>
-<div class="quiz card"><pre class="code-wrap"><code class="language-python" data-trim data-noescape>
-async def c():
-    await asyncio.gather(
-        asyncio.sleep(1),
-        asyncio.sleep(2))
-</code></pre><div class="opts"><button class="opt" data-ok="0">1 s</button><button class="opt" data-ok="1">2 s</button><button class="opt" data-ok="0">3 s</button></div><p class="explain">2 s: <code>gather</code> uruchamia obie korutyny jako zadania współbieżnie, więc czas to maksimum, a nie suma.</p></div>
-</div>
-<p class="small">Zmierzone w Pythonie 3.13: <code>a</code> 3.0 s, <code>b</code> 2.0 s, <code>c</code> 2.0 s.</p>
-</div>
-<aside class="notes">Najpierw głosowanie na czacie, potem klikamy.</aside>
-</section>
-<section data-background-color="#ffffff" data-keywords="Zadania">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>asyncio.gather</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
-import time
-
-async def pobierz(nazwa: str, czas: float) -&gt; str:
-    await asyncio.sleep(czas)
-    if nazwa == "c":
-        raise ConnectionError(f"{nazwa}: brak połączenia")
-    return f"{nazwa}: OK po {czas} s"
-
-async def main():
-    t0 = time.perf_counter()
-    wyniki = await asyncio.gather(pobierz("a", 2), pobierz("b", 1))
-    print(wyniki, f"{time.perf_counter() - t0:.2f} s")
-
-    wyniki = await asyncio.gather(pobierz("a", 1), pobierz("c", 0.5),
-                                  return_exceptions=True)
-    print(wyniki)
-
-asyncio.run(main())
-</code></pre>
-<pre class="out sm">['a: OK po 2 s', 'b: OK po 1 s'] 2.00 s
-['a: OK po 1 s', ConnectionError('c: brak połączenia')]</pre>
-</div>
-<div>
-<ul class="points side">
-<li><code>gather(*aws)</code> opakowuje korutyny w zadania, uruchamia je współbieżnie i zwraca listę wyników w <strong>kolejności argumentów</strong>, a nie zakończenia.</li>
-<li class="fragment">Domyślnie pierwszy wyjątek trafia do <code>await gather(...)</code>, ale <strong>pozostałe zadania działają dalej</strong>.</li>
-<li class="fragment"><code>return_exceptions=True</code>: wyjątki wracają jako elementy listy.</li>
-<li class="fragment">Wyniki w kolejności zakończenia daje <code>asyncio.as_completed()</code> (od 3.13 także jako <code>async for</code>).</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>TaskGroup (Python 3.11+)</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|14-17|19-25">
-import asyncio
-
-async def pobierz(nazwa: str, czas: float) -&gt; str:
-    try:
-        await asyncio.sleep(czas)
-        if nazwa == "c":
-            raise ConnectionError(f"{nazwa}: brak połączenia")
-        return f"{nazwa}: OK"
-    except asyncio.CancelledError:
-        print(f"{nazwa}: anulowane")
-        raise
-
-async def main():
-    async with asyncio.TaskGroup() as tg:          # Python 3.11+
-        ta = tg.create_task(pobierz("a", 1))
-        tb = tg.create_task(pobierz("b", 2))
-    print(ta.result(), tb.result())                # tu wszystkie są gotowe
-
-    try:
-        async with asyncio.TaskGroup() as tg:
-            tg.create_task(pobierz("a", 1))
-            tg.create_task(pobierz("c", 0.5))      # błąd po 0,5 s
-    except* ConnectionError as eg:
-        print("błędy:", eg.exceptions)
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm">a: OK b: OK
-a: anulowane
-błędy: (ConnectionError('c: brak połączenia'),)</pre>
-<ul class="points side">
-<li>Wyjście z bloku <code>async with</code> czeka na <strong>wszystkie</strong> zadania grupy. Żadne nie „ucieknie” poza blok.</li>
-<li class="fragment">Gdy jedno zadanie zgłosi wyjątek, grupa <strong>anuluje pozostałe</strong> i zgłasza <code>ExceptionGroup</code>, które łapiemy przez <code>except*</code>.</li>
-<li class="fragment">To <strong>współbieżność strukturalna</strong> (structured concurrency), wzorowana na „nurseries” z biblioteki Trio. W nowym kodzie zalecana zamiast luźnych <code>create_task</code> i <code>gather</code>.</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Limity czasu i anulowanie</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|3-8|11-15|17-23">
-import asyncio
-
-async def wolna_usluga():
-    try:
-        await asyncio.sleep(10)
-        return "odpowiedź"
-    finally:
-        print("sprzątanie (finally)")     # wykona się także przy anulowaniu
-
-async def main():
-    try:
-        async with asyncio.timeout(1):    # Python 3.11+
-            print(await wolna_usluga())
-    except TimeoutError:
-        print("przekroczono limit 1 s")
-
-    task = asyncio.create_task(wolna_usluga())
-    await asyncio.sleep(0.5)
-    task.cancel()                         # wstrzykuje CancelledError w await
-    try:
-        await task
-    except asyncio.CancelledError:
-        print("anulowane:", task.cancelled())
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm">sprzątanie (finally)
-przekroczono limit 1 s
-sprzątanie (finally)
-anulowane: True</pre>
-<ul class="points side">
-<li><code>async with asyncio.timeout(s)</code> (3.11+) anuluje kod w bloku po <code>s</code> sekundach i zgłasza <code>TimeoutError</code>. Starszy odpowiednik: <code>asyncio.wait_for(aw, s)</code>.</li>
-<li class="fragment"><code>task.cancel()</code> wstrzykuje <code>CancelledError</code> w miejscu, w którym zadanie czeka (podobnie jak <code>throw()</code> w generatorze), więc <code>finally</code> i <code>async with</code> sprzątają zasoby.</li>
-<li class="fragment">Nie „połykajmy” <code>CancelledError</code>: po sprzątaniu trzeba go zgłosić dalej (<code>raise</code>).</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Pułapki">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Nie blokuj pętli zdarzeń</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|6-9|11-15">
-import asyncio
-import time
-
-T0 = time.perf_counter()
-
-async def serce():                       # "bicie serca" co 0,25 s
-    for _ in range(8):
-        print(f"{time.perf_counter() - T0:4.2f} s  ♥")
-        await asyncio.sleep(0.25)
-
-async def blokujaca():
-    await asyncio.sleep(0.5)
-    print(f"{time.perf_counter() - T0:4.2f} s  time.sleep(1) start")
-    time.sleep(1)                        # BŁĄD: blokuje cały wątek pętli
-    print(f"{time.perf_counter() - T0:4.2f} s  time.sleep(1) koniec")
-
-async def main():
-    await asyncio.gather(serce(), blokujaca())
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<div class="cols">
-<div><p class="small"><code>time.sleep(1)</code></p>
-<pre class="out sm">0.00 s  ♥
-0.25 s  ♥
-0.50 s  start
-1.50 s  koniec
-1.50 s  ♥
-1.75 s  ♥
-2.00 s  ♥
-...</pre></div>
-<div><p class="small"><code>await asyncio.to_thread(time.sleep, 1)</code></p>
-<pre class="out sm">0.00 s  ♥
-0.25 s  ♥
-0.50 s  start
-0.50 s  ♥
-0.75 s  ♥
-1.00 s  ♥
-1.25 s  ♥
-1.50 s  koniec</pre></div>
-</div>
-<p class="small">Wynik skrócony: „time.sleep(1) start” zapisane jako „start”.</p>
-<div class="note bad fragment"><p>Przez całą sekundę <code>time.sleep</code> serce nie bije: pętla zdarzeń stoi, bo jedyny wątek śpi. Tak samo działa <code>requests.get()</code>, czytanie dużego pliku czy długa pętla obliczeń.</p></div>
-<div class="note fragment"><p>Tryb debug (<code>asyncio.run(main(), debug=True)</code> albo <code>python -X dev</code>) ostrzega o takich miejscach:<br><code>Executing &lt;Task ... blokujaca() ... serce.py:11&gt; took 1.000 seconds</code></p></div>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zablokowana pętla: symulacja</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="sim" id="hbsim">
-  <div class="simctl">
-    <button class="btn" data-act="start">Start / stop</button>
-    <span>zadanie 2 wywołuje:</span>
-    <button class="btn ghost" data-act="async"><code>await asyncio.sleep(1)</code></button>
-    <button class="btn ghost" data-act="block"><code>time.sleep(1)</code></button>
-    <button class="btn ghost" data-act="thread"><code>await asyncio.to_thread(time.sleep, 1)</code></button>
-  </div>
-  <div class="hb">
-    <div class="hrow"><span class="lbl">serce() ♥ co 0,25 s</span><div class="htrack t0"></div></div>
-    <div class="hrow"><span class="lbl">zadanie 2</span><div class="htrack t1"></div></div>
-    <div class="hrow"><span class="lbl">wątek z puli</span><div class="htrack t2"></div></div>
-    <div class="hrow"><span class="lbl">pętla zdarzeń</span><div class="htrack t3"></div></div>
-  </div>
-  <p class="small">oś czasu: ostatnie 6 sekund, „teraz” po prawej</p>
-  <p class="hint verdict">Kliknij Start, a potem wywołaj w zadaniu 2 każdą z trzech operacji.</p>
-</div>
-</div>
-<aside class="notes">Symulacja w czasie rzeczywistym: ta sama sytuacja co w kodzie serce.py z poprzedniego slajdu.</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Kod blokujący: to_thread i executory</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|5-6|8-10|15-21">
-import asyncio
-import time
-from concurrent.futures import ProcessPoolExecutor
-
-def ciezka_funkcja(n: int) -&gt; int:      # CPU-bound, czysta funkcja
-    return sum(i * i for i in range(n))
-
-def stare_api(url: str) -&gt; str:         # blokujące I/O (np. requests)
-    time.sleep(1)
-    return f"{url}: 200"
-
-async def main():
-    loop = asyncio.get_running_loop()
-    t0 = time.perf_counter()
-    with ProcessPoolExecutor() as pool:
-        wyniki = await asyncio.gather(
-            asyncio.to_thread(stare_api, "a.pl"),     # wątek (3.9+)
-            asyncio.to_thread(stare_api, "b.pl"),
-            loop.run_in_executor(pool, ciezka_funkcja, 10**7),
-            loop.run_in_executor(pool, ciezka_funkcja, 10**7),
-        )
-    print(wyniki[:2], wyniki[2])
-    print(f"{time.perf_counter() - t0:.2f} s")
-
-if __name__ == "__main__":
-    asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm">['a.pl: 200', 'b.pl: 200'] 333333283333335000000
-1.86 s</pre>
-<table class="simple">
-<tr><th>Blokuje pętlę</th><th>Zamiast tego</th></tr>
-<tr><td><code>time.sleep(s)</code></td><td><code>await asyncio.sleep(s)</code></td></tr>
-<tr><td><code>requests.get(url)</code></td><td><code>aiohttp</code>, <code>httpx.AsyncClient</code></td></tr>
-<tr><td>stare, blokujące API</td><td><code>await asyncio.to_thread(f, ...)</code></td></tr>
-<tr><td>obliczenia (CPU-bound)</td><td><code>run_in_executor(pool, f, ...)</code> z <code>ProcessPoolExecutor</code></td></tr>
-</table>
-<p class="small">Executory i pule procesów: wykład 7. Sekwencyjnie ten program trwałby ok. 5,6 s (1 + 1 + 2 × 1,8 s). Czasy zależą od maszyny.</p>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Synchronizacja">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Wyścigi w asyncio (race condition)</strong></span></p></div>
+<section data-background-color="#ffffff" data-keywords="Stacjonarność">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Stacjonarność i autokorelacja</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="cols">
 <div>
+<p class="lead"><strong>Szereg stacjonarny:</strong> średnia, wariancja i zależności między pomiarami nie zmieniają się w czasie.</p>
+<ul class="points side">
+<li>Trend i sezonowość łamią stacjonarność. Wiele modeli (np. ARIMA) zakłada ją, więc najpierw ją „robimy”.</li>
+<li><strong>Różnicowanie</strong> <code>y'ₜ = yₜ − yₜ₋₁</code> usuwa trend. Różnica sezonowa <code>yₜ − yₜ₋₁₂</code> usuwa sezon roczny. <strong>Logarytm</strong> wyrównuje rosnące wahania.</li>
+<li><strong>Autokorelacja</strong> (ACF) przy opóźnieniu <code>k</code>: korelacja szeregu z nim samym przesuniętym o <code>k</code> kroków.</li>
+</ul>
+<p class="small">Dla AirPassengers: ACF(1) = 0,95, ACF(6) = 0,68, ACF(12) = 0,76. Wysoka wartość przy 12 zdradza sezon roczny.</p>
+</div>
+<div>
+<div class="quiz compact"><p class="q">ACF ma wyraźne szczyty przy opóźnieniach 7, 14, 21 dla danych dziennych. Co to oznacza?</p><div class="opts"><button class="opt" data-ok="0">trend liniowy</button><button class="opt" data-ok="1">sezonowość tygodniową</button><button class="opt" data-ok="0">sam szum</button></div><p class="explain">Szereg jest podobny do siebie sprzed 7, 14 i 21 dni, czyli powtarza się co tydzień.</p></div>
+<div class="quiz compact"><p class="q">Słupki ACF maleją bardzo powoli i są wysokie nawet przy dużych opóźnieniach. Co zrobić przed użyciem ARIMA?</p><div class="opts"><button class="opt" data-ok="1">zróżnicować szereg (usunąć trend)</button><button class="opt" data-ok="0">potasować wiersze</button><button class="opt" data-ok="0">nic, to idealny szereg stacjonarny</button></div><p class="explain">Powoli wygasająca ACF to typowy znak trendu. Parametr <code>d</code> w ARIMA(p, d, q) to właśnie liczba różnicowań.</p></div>
+</div>
+</div>
+</div>
+<aside class="notes">Formalne testy: ADF (statsmodels.tsa.stattools.adfuller) i KPSS. W Darts: stationarity_test_adf i stationarity_test_kpss z darts.utils.statistics.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="pandas">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>pandas: shift, diff, rolling, resample</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
 <pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
+import pandas as pd
 
-saldo = 0
+df = pd.DataFrame(
+    {'sprzedaz': [10, 12, 15, 11, 18, 20, 17]},
+    index=pd.date_range('2026-03-02', periods=7, freq='D'))
 
-async def wplata(kwota: int):
-    global saldo
-    stare = saldo              # odczyt
-    await asyncio.sleep(0)     # przełączenie (np. zapytanie do bazy)
-    saldo = stare + kwota      # zapis na podstawie starego odczytu
-
-async def main():
-    await asyncio.gather(*(wplata(10) for _ in range(100)))
-    print(saldo)
-
-asyncio.run(main())
+df['wczoraj'] = df['sprzedaz'].shift(1)       # opóźnienie (lag)
+df['zmiana'] = df['sprzedaz'].diff()          # różnicowanie
+df['sr3'] = df['sprzedaz'].rolling(3).mean()  # średnia ruchoma
+print(df)
 </code></pre>
-<div class="quiz compact"><p class="q">Co wypisze program? (100 wpłat po 10)</p><div class="opts"><button class="opt" data-ok="0">1000</button><button class="opt" data-ok="1">10</button><button class="opt" data-ok="0">losowo od 10 do 1000</button></div><p class="explain">Wszystkie 100 zadań odczytuje <code>saldo = 0</code>, zanim którekolwiek zapisze wynik, bo na <code>await</code> pętla przełącza się do kolejnego zadania. Ostatni zapis to 0 + 10. Wynik jest powtarzalny, bo w asyncio przełączenia są deterministyczne.</p></div>
-</div>
-<div class="fragment">
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-saldo = 0
-lock = asyncio.Lock()
-
-async def wplata(kwota: int):
-    global saldo
-    async with lock:           # sekcja krytyczna obejmuje await
-        stare = saldo
-        await asyncio.sleep(0)
-        saldo = stare + kwota
-</code></pre>
-<pre class="out sm">1000</pre>
-<div class="note"><p>Wyścig (wykład 4) w asyncio może się pojawić tylko w miejscu <code>await</code>. Sekcja krytyczna, która obejmuje <code>await</code>, wymaga <code>asyncio.Lock</code>. Kod bez <code>await</code> między odczytem a zapisem jest bezpieczny.</p></div>
-<div class="note warn"><p>Prymitywy z <code>asyncio</code> nie są bezpieczne dla wątków, a <code>threading.Lock</code> w korutynie zablokuje pętlę.</p></div>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Semafor: limit współbieżności</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|5|10-16">
-import asyncio
-import random
-import time
-
-T0 = time.perf_counter()
-limit = asyncio.Semaphore(3)            # najwyżej 3 pobrania naraz
-aktywne = 0
-
-async def pobierz(i: int) -&gt; int:
-    global aktywne
-    async with limit:
-        aktywne += 1
-        print(f"{time.perf_counter() - T0:4.1f} s  start {i}  (aktywne: {aktywne})")
-        await asyncio.sleep(random.uniform(0.5, 1.5))
-        aktywne -= 1
-        return i
-
-async def main():
-    wyniki = await asyncio.gather(*(pobierz(i) for i in range(8)))
-    print(wyniki)
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm"> 0.0 s  start 0  (aktywne: 1)
- 0.0 s  start 1  (aktywne: 2)
- 0.0 s  start 2  (aktywne: 3)
- 0.7 s  start 3  (aktywne: 3)
- 0.9 s  start 4  (aktywne: 3)
- 1.2 s  start 5  (aktywne: 3)
- 1.8 s  start 6  (aktywne: 3)
- 1.9 s  start 7  (aktywne: 3)
-[0, 1, 2, 3, 4, 5, 6, 7]</pre>
-<ul class="points side">
-<li>Semafor z wykładu 3, wersja dla korutyn: <code>async with</code> czeka (bez blokowania pętli), aż zwolni się miejsce.</li>
-<li>Typowe użycie: najwyżej N jednoczesnych zapytań do serwera lub połączeń z bazą, żeby nie przeciążyć usługi.</li>
-</ul>
-<p class="small">Czasy losowe (<code>random.uniform</code>), więc przy każdym uruchomieniu inne.</p>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Kolejka: producent i konsumenci</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|3-7|9-16|19-23">
-import asyncio
-
-async def producent(q: asyncio.Queue):
-    for i in range(6):
-        await q.put(i)                   # czeka, gdy kolejka pełna
-        print(f"wyprodukowano {i}")
-    q.shutdown()                         # Python 3.13+: koniec danych
-
-async def konsument(nazwa: str, q: asyncio.Queue):
-    while True:
-        try:
-            x = await q.get()            # czeka, gdy kolejka pusta
-        except asyncio.QueueShutDown:
-            return
-        await asyncio.sleep(0.1)         # "przetwarzanie"
-        print(f"  {nazwa} przetworzył {x}")
-
-async def main():
-    q = asyncio.Queue(maxsize=2)         # ograniczony bufor
-    async with asyncio.TaskGroup() as tg:
-        tg.create_task(producent(q))
-        tg.create_task(konsument("K1", q))
-        tg.create_task(konsument("K2", q))
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm">wyprodukowano 0
-wyprodukowano 1
-wyprodukowano 2
-wyprodukowano 3
-  K1 przetworzył 0
-  K2 przetworzył 1
-wyprodukowano 4
-wyprodukowano 5
-  K1 przetworzył 2
-  K2 przetworzył 3
-  K1 przetworzył 4
-  K2 przetworzył 5</pre>
-<ul class="points side">
-<li>Producent i konsument (wykład 5) bez zamków: <code>put()</code> czeka na miejsce, <code>get()</code> na dane.</li>
-<li><code>maxsize</code> daje <strong>przeciwciśnienie</strong> (backpressure).</li>
-<li><code>Queue.shutdown()</code> jest nowe w <strong>3.13</strong>; wcześniej używano wartownika (<code>None</code>).</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sprawdź się</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="quiz multi compact"><p class="q">Które wywołania wewnątrz korutyny <b>zablokują pętlę zdarzeń</b>? (zaznacz wszystkie)</p><div class="opts"><button class="opt" data-ok="1"><code>time.sleep(2)</code></button><button class="opt" data-ok="0"><code>await asyncio.sleep(2)</code></button><button class="opt" data-ok="1"><code>requests.get(url)</code></button><button class="opt" data-ok="1"><code>sum(i * i for i in range(10**8))</code></button><button class="opt" data-ok="0"><code>await asyncio.to_thread(requests.get, url)</code></button><button class="opt" data-ok="0"><code>await q.get()</code> na pustej <code>asyncio.Queue</code></button></div><button class="btn check">Sprawdź</button><p class="explain">Blokuje wszystko, co trwa długo i nie oddaje sterowania przez <code>await</code>: <code>time.sleep</code>, synchroniczne I/O (<code>requests</code>) i długie obliczenia. <code>await</code> na pustej kolejce wstrzymuje tylko tę jedną korutynę.</p></div>
-<div class="quiz compact"><p class="q">Chcesz pobrać 10 000 stron, ale serwer pozwala na najwyżej 20 jednoczesnych połączeń. Czego użyjesz?</p><div class="opts"><button class="opt" data-ok="0"><code>asyncio.Lock()</code></button><button class="opt" data-ok="1"><code>asyncio.Semaphore(20)</code></button><button class="opt" data-ok="0"><code>asyncio.timeout(20)</code></button><button class="opt" data-ok="0">20 wątków</button></div><p class="explain"><code>Semaphore(20)</code> wpuszcza najwyżej 20 korutyn naraz. <code>Lock</code> to semafor binarny (1 naraz), a <code>timeout</code> ogranicza czas, a nie liczbę połączeń.</p></div>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Strumienie">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>async for i async with</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|4-7|10-11|13">
-import asyncio
-import random
-
-async def czujnik(n: int):                    # asynchroniczny generator
-    for i in range(n):
-        await asyncio.sleep(0.1)              # czekamy na odczyt z sieci
-        yield i, round(random.uniform(25, 35), 1)
-
-async def main():
-    async for nr, temp in czujnik(5):         # async for
-        print(nr, temp, "ALARM" if temp &gt; 30 else "")
-
-    alarmy = [t async for _, t in czujnik(20) if t &gt; 30]   # async comprehension
-    print(len(alarmy), "alarmów")
-
-asyncio.run(main())
-</code></pre>
-<pre class="out sm">0 31.5 ALARM
-1 25.4
-2 30.7 ALARM
-3 25.4
-4 29.3
-9 alarmów</pre>
+<pre class="out sm">            sprzedaz  wczoraj  zmiana        sr3
+2026-03-02        10      NaN     NaN        NaN
+2026-03-03        12     10.0     2.0        NaN
+2026-03-04        15     12.0     3.0  12.333333
+2026-03-05        11     15.0    -4.0  12.666667
+2026-03-06        18     11.0     7.0  14.666667
+2026-03-07        20     18.0     2.0  16.333333
+2026-03-08        17     20.0    -3.0  18.333333</pre>
 </div>
 <div>
 <ul class="points side">
-<li><code>async def</code> + <code>yield</code> = <strong>generator asynchroniczny</strong> (3.6+): między elementami może czekać na sieć. Czytamy go przez <code>async for</code>.</li>
-<li class="fragment">To potok generatorów z wykładu 2, tylko źródło danych nie blokuje programu.</li>
-<li class="fragment"><code>async with</code> to menedżer kontekstu z asynchronicznym wejściem i wyjściem: <code>Lock</code>, <code>TaskGroup</code>, połączenia sieciowe.</li>
-<li class="fragment">Tak czyta się strumienie w praktyce, np. <code>async for msg in consumer:</code> w <code>aiokafka</code> (wykład o Kafce).</li>
+<li>Indeks czasowy (<code>DatetimeIndex</code>) to podstawa: wycinanie po datach (<code>df['2026-03']</code>), łączenie, częstotliwość.</li>
+<li><code>shift</code> i <code>diff</code> to cegiełki cech „wczoraj”, „tydzień temu” i różnicowania.</li>
+<li><code>rolling(n)</code> to okno przesuwne z wykładu 8, tyle że na gotowej historii.</li>
+<li><code>resample('h').mean()</code> agreguje nieregularne pomiary do stałej częstotliwości, a <code>asfreq</code> + <code>interpolate()</code> uzupełnia braki.</li>
 </ul>
-<p class="small">Odczyty są losowe.</p>
+<div class="note"><p>Darts tworzy szereg właśnie z <code>DataFrame</code> z kolumną czasu (<code>TimeSeries.from_dataframe</code>), więc przygotowanie danych robimy w pandas.</p></div>
 </div>
 </div>
 </div>
 </section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Prawdziwe I/O: serwer TCP w asyncio</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols wl">
-<div>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape data-line-numbers="|4-9|11-16|19-24">
-import asyncio
-import time
 
-async def obsluz(reader, writer):            # serwer: korutyna na klienta
-    linia = await reader.readline()
-    await asyncio.sleep(1)                   # "wolna" obsługa żądania
-    writer.write(linia.upper())
-    await writer.drain()
-    writer.close()
-
-async def klient(i: int) -&gt; str:
-    reader, writer = await asyncio.open_connection("127.0.0.1", 8888)
-    writer.write(f"czujnik {i}\n".encode())
-    odp = await reader.readline()
-    writer.close()
-    return odp.decode().strip()
-
-async def main():
-    serwer = await asyncio.start_server(obsluz, "127.0.0.1", 8888)
-    async with serwer:
-        t0 = time.perf_counter()
-        odp = await asyncio.gather(*(klient(i) for i in range(100)))
-        print(odp[:3], "...", odp[-1])
-        print(f"{len(odp)} klientów w {time.perf_counter() - t0:.2f} s")
-
-asyncio.run(main())
-</code></pre>
-</div>
-<div>
-<pre class="out sm">['CZUJNIK 0', 'CZUJNIK 1', 'CZUJNIK 2'] ... CZUJNIK 99
-100 klientów w 1.04 s</pre>
-<ul class="points side">
-<li>Serwer i 100 klientów w <strong>jednym wątku</strong>. Każde połączenie to osobna korutyna <code>obsluz</code>, a każda obsługa trwa 1 s.</li>
-<li class="fragment">Razem nadal ok. 1 s, bo wszystkie korutyny czekają jednocześnie. Wersja „wątek na klienta” potrzebowałaby 100 wątków.</li>
-<li class="fragment">Na tej zasadzie działają serwery i brokery danych z dalszej części semestru.</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Biblioteki">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Inne biblioteki asynchroniczne</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<p class="lead">asyncio jest w bibliotece standardowej, ale nie jest jedyną biblioteką do programowania asynchronicznego:</p>
-<table class="simple">
-<tr><th>Biblioteka</th><th>Opis</th></tr>
-<tr><td><strong>Twisted</strong></td><td>Najstarszy (2002) sterowany zdarzeniami framework sieciowy: serwery SMTP, HTTP, SSH, proxy. Obiekty <code>Deferred</code> pełnią rolę obietnic. Może działać na pętli asyncio.</td></tr>
-<tr><td><strong>Tornado</strong></td><td>Asynchroniczny framework WWW i biblioteka sieciowa. Nie korzysta z WSGI, zwykle jeden wątek na proces. Od wersji 5 działa na pętli asyncio. Na Tornado opiera się <strong>Streamz</strong>.</td></tr>
-<tr><td><strong>Trio</strong></td><td>Współczesna biblioteka z <strong>współbieżnością strukturalną</strong> (nurseries), która zainspirowała <code>asyncio.TaskGroup</code>.</td></tr>
-<tr><td><strong>Curio</strong></td><td>Biblioteka D. Beazleya do współbieżnego programowania systemowego na korutynach: zadania, gniazda, pliki, blokady, kolejki. Dziś niszowa, ale jej pomysły przejęły Trio i asyncio.</td></tr>
-<tr><td><strong>AnyIO</strong></td><td>Wspólne API działające na asyncio albo Trio. Używają go m.in. FastAPI / Starlette i httpx.</td></tr>
-<tr><td><strong>uvloop</strong></td><td>Szybsza implementacja pętli zdarzeń asyncio (na libuv, jak Node.js), podmieniana jedną linią.</td></tr>
-</table>
-<p class="small">Klienci: <code>aiohttp</code>, <code>httpx</code> (HTTP), <code>asyncpg</code> (PostgreSQL), <code>aiokafka</code> (Kafka).</p>
-</div>
-<aside class="notes">Scalone dwa oryginalne slajdy (Twisted/Tornado oraz Trio/Curio) i dodane AnyIO, uvloop oraz klienci.</aside>
-</section>
-<section data-background-color="#ffffff" data-keywords="Promise">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Promise (JavaScript) a Future (Python)</strong></span></p></div>
+<section data-background-color="#ffffff" data-keywords="Ćwiczenie pandas">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zrób to sam: operacje na szeregu</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="cols">
-<div>
-<p class="lead"><strong>Promise</strong> to obiekt związany z zadaniem asynchronicznym: funkcja uruchamia pracę w tle i od razu zwraca obietnicę, a wywołujący reaguje na jej spełnienie (<code>then</code>) lub odrzucenie (<code>catch</code>).</p>
-<pre class="code-wrap sm"><code class="language-javascript" data-trim data-noescape>
-let myPromise = new Promise((resolve, reject) =&gt; {
-  // kod, który trwa, np. ładowanie danych
-  let success = true;
-  if (success) resolve("The data has loaded successfully!");
-  else reject("There was an error loading the data.");
-});
-
-myPromise
-  .then(message =&gt; console.log(message))  // spełniona
-  .catch(error =&gt; console.log(error));    // odrzucona
-</code></pre>
-</div>
-<div>
-<p class="lead">W Pythonie tę rolę pełni <strong>Future</strong>: <code>asyncio.Future</code>, a w świecie wątków <code>concurrent.futures.Future</code> (wykład 7).</p>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-async def main():
-    loop = asyncio.get_running_loop()
-    fut = loop.create_future()          # pusta "obietnica"
-    fut.add_done_callback(              # ~ then
-        lambda f: print("callback:", f.result()))
-    loop.call_later(1, fut.set_result, "dane gotowe")   # ~ resolve
-    print("czekam...")
-    print("await:", await fut)
-
-asyncio.run(main())
-</code></pre>
-<pre class="out sm">czekam...
-callback: dane gotowe
-await: dane gotowe</pre>
-<p class="small"><code>set_result</code> ≈ <code>resolve</code>, <code>set_exception</code> ≈ <code>reject</code>, <code>add_done_callback</code> ≈ <code>then</code>. Na co dzień zamiast callbacków piszemy <code>await</code>, tak jak w JavaScripcie.</p>
-</div>
-</div>
-</div>
-<aside class="notes">Oryginał: "W Pythonie nie ma promisów!" (z literówką). Odpowiednikiem jest Future, natomiast różnica dotyczy uruchamiania funkcji async (następny slajd).</aside>
-</section>
-<section data-background-color="#ffffff">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>async w JavaScripcie i w Pythonie</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<div class="cols">
-<div>
-<p class="lead"><strong>JavaScript</strong>: funkcja <code>async</code> po wywołaniu <strong>od razu</strong> wykonuje się do pierwszego <code>await</code> i zwraca Promise.</p>
-<pre class="code-wrap sm"><code class="language-javascript" data-trim data-noescape>
-async function f() {
-  console.log("f: start");
-  return 42;
-}
-const p = f();          // ciało rusza od razu!
-console.log(p);
-p.then(v =&gt; console.log("then:", v));
-console.log("koniec skryptu");
-</code></pre>
-<pre class="out sm">f: start
-Promise { 42 }
-koniec skryptu
-then: 42</pre>
-</div>
-<div>
-<p class="lead"><strong>Python</strong>: wywołanie korutyny tylko tworzy obiekt. Ciało rusza dopiero po <code>await</code> albo po zaplanowaniu w pętli (<code>create_task</code>).</p>
-<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
-import asyncio
-
-async def f():
-    print("f: start")
-    return 42
-
-async def main():
-    c = f()
-    print(c)
-    t = asyncio.create_task(f())   # zaplanowana, ruszy przy najbliższym await
-    print("main: przed await")
-    print(await c, await t)
-
-asyncio.run(main())
-</code></pre>
-<pre class="out sm">&lt;coroutine object f at 0x7f924ce0a080&gt;
-main: przed await
-f: start
-f: start
-42 42</pre>
-</div>
-</div>
-<p class="small">Wyniki: Node.js i Python 3.13. Od 3.12 można włączyć zachowanie podobne do JavaScriptu: <code>loop.set_task_factory(asyncio.eager_task_factory)</code>.</p>
-</div>
-</section>
-<section data-background-color="#ffffff" data-keywords="Porównanie">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Wątki, procesy czy asyncio?</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
-<table class="simple">
-<tr><th></th><th>wątki (<code>threading</code>)</th><th>procesy (<code>multiprocessing</code>)</th><th>korutyny (<code>asyncio</code>)</th></tr>
-<tr><td>przełączanie</td><td>system operacyjny, w dowolnym momencie</td><td>system operacyjny</td><td>sama korutyna, tylko w <code>await</code></td></tr>
-<tr><td>prawdziwa równoległość</td><td>nie przy GIL (tak w 3.13t free-threaded)</td><td>tak, wiele rdzeni</td><td>nie, jeden wątek</td></tr>
-<tr><td>koszt jednostki</td><td>stos wątku, setki do tysięcy wątków</td><td>osobny proces i pamięć</td><td>ok. 1–2 KB, setki tysięcy</td></tr>
-<tr><td>wyścigi</td><td>w każdej instrukcji, potrzebne zamki</td><td>brak współdzielonej pamięci</td><td>tylko w miejscach <code>await</code></td></tr>
-<tr><td>dobre do</td><td>I/O z blokującymi bibliotekami</td><td>obliczeń (CPU-bound)</td><td>bardzo wielu równoczesnych operacji I/O</td></tr>
-<tr><td>wymagania</td><td>zwykły kod</td><td>dane muszą się serializować (pickle)</td><td>biblioteki asynchroniczne „od góry do dołu”</td></tr>
-</table>
-<div class="note fragment"><p>Rozwiązania się łączą: pętla asyncio obsługuje sieć, <code>asyncio.to_thread</code> przenosi blokujące wywołania do wątków, a <code>run_in_executor</code> z <code>ProcessPoolExecutor</code> przenosi obliczenia do procesów.</p></div>
-</div>
-<aside class="notes">Meme z "distracted boyfriend" (asyncio vs threads) dobrze tu nawiązuje: asyncio nie zastępuje wątków, tylko je uzupełnia.</aside>
-</section>
-<section data-background-color="#ffffff" data-keywords="Ćwiczenia">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Ćwiczenia</strong></span></p></div>
-<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <div class="blanks">
-<div class="cols wl">
-<div>
-<p class="lead">Uzupełnij program tak, żeby 5 pobrań trwało razem ok.&nbsp;1&nbsp;s, a nie 5&nbsp;s:</p>
-<pre class="exo"><span class="k">import</span> asyncio
+<p class="small" style="margin-bottom:.3em">Uzupełnij wartości, które wypisze kod.</p>
+<pre class="exo">s = pd.Series([5, 8, 6, 9])
 
-<input class="blank" size="6" data-re="^async$" data-sol="async" aria-label="słowo kluczowe przed def"> <span class="k">def</span> pobierz(i):
-    <input class="blank" size="6" data-re="^await$" data-sol="await" aria-label="słowo kluczowe przed asyncio.sleep"> asyncio.sleep(1)
-    <span class="k">return</span> i * 10
-
-<span class="k">async def</span> main():
-    w = <span class="k">await</span> asyncio.<input class="blank" size="7" data-re="^gather$" data-sol="gather" aria-label="funkcja asyncio">(
-        *(pobierz(i) <span class="k">for</span> i <span class="k">in</span> range(5)))
-    print(w)              <span class="c"># [0, 10, 20, 30, 40]</span>
-
-asyncio.<input class="blank" size="4" data-re="^run$" data-sol="run" aria-label="funkcja uruchamiająca">(main())</pre>
-</div>
-<div>
-<p class="lead">Wywołaj blokującą funkcję <code>stare_api(url)</code> bez blokowania pętli:</p>
-<pre class="exo">wynik = <span class="k">await</span> asyncio.<input class="blank" size="22" data-re="^to_thread\(stare_api,url\)$" data-sol="to_thread(stare_api, url)" aria-label="wywołanie w osobnym wątku"></pre>
+print(s.shift(1).iloc[-1])           <span class="c"># </span><input class="blank" size="5" data-re="^6(\.0)?$" data-sol="6.0" aria-label="shift">
+print(s.diff().iloc[-1])             <span class="c"># </span><input class="blank" size="5" data-re="^3(\.0)?$" data-sol="3.0" aria-label="diff">
+print(s.rolling(2).mean().iloc[-1])  <span class="c"># </span><input class="blank" size="5" data-re="^7\.5$" data-sol="7.5" aria-label="rolling">
+print(s.rolling(2).mean().iloc[0])   <span class="c"># </span><input class="blank" size="5" data-re="^(NaN|nan)$" data-sol="NaN" aria-label="rolling pierwszy"></pre>
 <button class="btn check">Sprawdź</button><button class="btn ghost show">Rozwiązanie</button>
 <p class="fb"></p>
-<div class="explain"><p>Zamiast <code>gather</code> można użyć <code>TaskGroup</code> i <code>tg.create_task(pobierz(i))</code>. Do <code>to_thread</code> przekazujemy funkcję <code>stare_api</code> bez nawiasów, a jej argumenty osobno.</p></div>
+<p class="explain"><code>shift(1)</code> na ostatniej pozycji daje poprzednią wartość: 6. Różnica: 9 − 6 = 3. Średnia z dwóch ostatnich: (6 + 9) / 2 = 7,5. Na pierwszej pozycji okno 2 nie jest pełne, więc wynik to NaN.</p>
 </div>
+<div>
+<div class="quiz compact"><p class="q">Pomiary temperatury przychodzą nieregularnie, co 20–90 sekund. Chcesz szereg z jedną wartością na minutę. Której operacji użyjesz?</p><div class="opts"><button class="opt" data-ok="0"><code>diff()</code></button><button class="opt" data-ok="1"><code>resample('min').mean()</code></button><button class="opt" data-ok="0"><code>shift(60)</code></button></div><p class="explain"><code>resample</code> grupuje pomiary w przedziały czasu i liczy agregat. Minuty bez pomiarów dadzą NaN, które można uzupełnić <code>interpolate()</code>.</p></div>
 </div>
 </div>
 </div>
 </section>
-<section data-background-color="#ffffff" data-keywords="Podsumowanie">
-<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Podsumowanie</strong></span></p></div>
+
+<section data-background-color="#ffffff" data-keywords="Prognozowanie">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Prognozowanie: jak oceniać?</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
-<div class="el img" style="left:12.841%;top:19.075%;width:70.947%;height:80.930%;"><img src="images/image-SXAu7vt8.jpg" alt=""></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<svg class="diagram" viewBox="0 0 560 110" style="width:100%;height:110px" role="img" aria-label="Podział w czasie: zbiór treningowy z przeszłości, testowy z przyszłości">
+<rect x="10" y="20" width="380" height="40" rx="6" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="200" y="46" text-anchor="middle">trening: 1949–1958</text>
+<rect x="395" y="20" width="155" height="40" rx="6" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="472" y="46" text-anchor="middle">test: 1959–60</text>
+<text x="10" y="90" style="font-size:15px" fill="#666">czas →   model nie może „zajrzeć w przyszłość”</text>
+</svg>
+<ul class="points side">
+<li>Podział <strong>chronologiczny</strong>, nigdy losowy: losowe wiersze w teście to przeciek informacji z przyszłości.</li>
+<li><strong>Horyzont</strong> <code>h</code>: na ile kroków naprzód prognozujemy.</li>
+<li>Zawsze porównuj z <strong>prognozą bazową</strong>: naiwna („jak ostatnio”) albo sezonowa naiwna („jak rok temu”). Model, który jej nie pokonuje, jest bezużyteczny.</li>
+</ul>
+</div>
+<div>
+<table class="simple">
+<tr><th>miara</th><th>wzór</th><th>uwagi</th></tr>
+<tr><td>MAE</td><td><code>średnia |y − ŷ|</code></td><td>w jednostkach danych, łatwa do wyjaśnienia</td></tr>
+<tr><td>RMSE</td><td><code>√ średnia (y − ŷ)²</code></td><td>mocniej karze duże błędy</td></tr>
+<tr><td>MAPE</td><td><code>średnia |y − ŷ| / |y| · 100%</code></td><td>w procentach, porównywalna między szeregami; nie działa przy y ≈ 0</td></tr>
+<tr><td>sMAPE, MASE</td><td>warianty</td><td>MASE dzieli błąd przez błąd prognozy naiwnej</td></tr>
+</table>
+</div>
+</div>
+</div>
 </section>
-<section data-background-color="#ffffff">
+
+<section data-background-color="#ffffff" data-keywords="Prognozy bazowe">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Prognozy bazowe na AirPassengers</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv('air_passengers.csv', header=0,
+                 names=['time', 'value'], parse_dates=['time'])
+y = df.set_index('time')['value']
+train, test = y[:'1958'], y['1959':]          # 120 i 24 miesiące
+
+naive = np.repeat(train.iloc[-1], len(test))  # "jak w grudniu 1958"
+snaive = np.tile(train.iloc[-12:].values, 2)  # "jak rok wcześniej"
+
+def mae(f):  return np.mean(np.abs(test.values - f))
+def mape(f): return np.mean(np.abs(test.values - f) / test.values) * 100
+
+for nazwa, f in [('naiwna', naive), ('sezonowa naiwna', snaive)]:
+    print(f'{nazwa:16} MAE = {mae(f):5.1f}  MAPE = {mape(f):.1f}%')
+</code></pre>
+<pre class="out sm">naiwna           MAE = 115.3  MAPE = 23.6%
+sezonowa naiwna  MAE =  71.3  MAPE = 15.5%</pre>
+</div>
+<div>
+<ul class="points side">
+<li>Sama sezonowość zmniejsza błąd o jedną trzecią: wiemy, że latem lata się więcej.</li>
+<li>Sezonowa naiwna nie zna jednak <strong>trendu</strong>: zakłada, że w 1959 i 1960 r. będzie tyle pasażerów co w 1958.</li>
+<li>To jest poprzeczka. Każdy model z Darts musi mieć <strong>MAPE poniżej 15,5%</strong> na tym samym podziale, inaczej nie warto go używać.</li>
+</ul>
+<p class="small">Te same dane są wbudowane w Darts: <code>darts.datasets.AirPassengersDataset</code>.</p>
+</div>
+</div>
+</div>
+<aside class="notes">Wyniki policzone na klasycznym zbiorze AirPassengers (144 miesiące). Trening do grudnia 1958, test 1959–1960.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Modele">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Klasyczne modele prognoz</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<table class="simple">
+<tr><th>model</th><th>idea</th><th>trend / sezon</th><th>w Darts</th></tr>
+<tr><td>średnia ruchoma</td><td>prognoza = średnia ostatnich <code>n</code> wartości</td><td>nie / nie</td><td><code>NaiveMovingAverage</code></td></tr>
+<tr><td>wygładzanie wykładnicze (SES)</td><td>średnia ważona, nowsze pomiary ważą więcej (waga <code>α</code>)</td><td>nie / nie</td><td rowspan="2"><code>ExponentialSmoothing</code></td></tr>
+<tr><td>Holt, Holt-Winters</td><td>osobno wygładzany poziom (<code>α</code>), trend (<code>β</code>) i sezon (<code>γ</code>)</td><td>tak / tak</td></tr>
+<tr><td>ARIMA(p, d, q), SARIMA</td><td>regresja na własnych opóźnieniach (p) i błędach (q) po d różnicowaniach; S dodaje część sezonową</td><td>tak / tak (SARIMA)</td><td><code>ARIMA</code>, <code>AutoARIMA</code></td></tr>
+<tr><td>Theta</td><td>połączenie prostego trendu i wygładzania wykładniczego; mocny punkt odniesienia</td><td>tak / po desezonalizacji</td><td><code>Theta</code>, <code>FourTheta</code></td></tr>
+<tr><td>Prophet</td><td>krzywa = trend + sezony (Fouriera) + święta; odporny na braki</td><td>tak / wiele sezonów</td><td><code>Prophet</code></td></tr>
+<tr><td>LSTM</td><td>sieć rekurencyjna uczona na oknach historii</td><td>uczy się sama</td><td><code>RNNModel(model='LSTM')</code></td></tr>
+<tr><td>VAR</td><td>wiele szeregów naraz, każdy zależy od opóźnień wszystkich</td><td>wielowymiarowy</td><td><code>VARIMA</code></td></tr>
+</table>
+<p class="small">Holt-Winters: poziom <code>lₜ = α·yₜ/sₜ₋ₘ + (1−α)(lₜ₋₁ + bₜ₋₁)</code>, prognoza <code>ŷₜ₊ₕ = (lₜ + h·bₜ)·sₜ₊ₕ₋ₘ</code> (wersja multiplikatywna, okres <code>m</code>).</p>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Symulacja prognoz">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Symulacja: pokonaj prognozę bazową</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="sim" id="fcsim">
+  <div class="simctl">
+    <label>model: <select class="fm">
+      <option value="naive">naiwna</option>
+      <option value="snaive">sezonowa naiwna</option>
+      <option value="ma">średnia ruchoma (12)</option>
+      <option value="ses">wygładzanie wykładnicze (SES)</option>
+      <option value="holt">Holt (poziom + trend)</option>
+      <option value="hw" selected>Holt-Winters multiplikatywny</option>
+    </select></label>
+    <label>α <input type="range" class="fa" min="0.02" max="1" step="0.02" value="0.3"> <b class="fav"></b></label>
+    <label>β <input type="range" class="fb2" min="0" max="0.5" step="0.01" value="0.05"> <b class="fbv"></b></label>
+    <label>γ <input type="range" class="fg" min="0" max="1" step="0.02" value="0.6"> <b class="fgv"></b></label>
+  </div>
+  <svg class="fplot" viewBox="0 0 1180 320" style="width:100%;height:320px"></svg>
+  <p class="stat fstat"></p>
+</div>
+</div>
+<aside class="notes">Kolejno: naiwna (23,6%), sezonowa naiwna (15,5%), SES (płaska linia, nie zna sezonu), Holt (prosta, bez sezonu), Holt-Winters (ok. 7%). Zabawa suwakami: duże α robi prognozę nerwową, duże β przesadza z trendem.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Darts: szeregi czasowe w Pythonie</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<ul class="points side">
+<li><strong>Darts</strong>: biblioteka firmy <strong>Unit8</strong>, otwarta od 2020 r., licencja Apache 2.0, aktywnie rozwijana.</li>
+<li>Jedna klasa danych <code>TimeSeries</code> i jedno API w stylu scikit-learn: <code>fit()</code> i <code>predict(n)</code> dla kilkudziesięciu modeli.</li>
+<li>Modele od naiwnych, przez ARIMA i Holt-Winters, po LightGBM, N-BEATS i TFT. Do tego backtesting, metryki, anomalie (<code>darts.ad</code>).</li>
+<li>Instalacja: <code>pip install darts</code> albo lżej <code>pip install u8darts</code> (bez sieci neuronowych).</li>
+</ul>
+</div>
+<div>
+<table class="simple">
+<tr><th>rodzina</th><th>przykłady w Darts</th></tr>
+<tr><td>bazowe</td><td><code>NaiveSeasonal</code>, <code>NaiveDrift</code>, <code>NaiveMean</code></td></tr>
+<tr><td>statystyczne</td><td><code>ExponentialSmoothing</code>, <code>ARIMA</code>, <code>AutoARIMA</code>, <code>Theta</code>, <code>Prophet</code></td></tr>
+<tr><td>regresyjne (ML)</td><td><code>LinearRegressionModel</code>, <code>LightGBMModel</code>, <code>XGBModel</code></td></tr>
+<tr><td>sieci</td><td><code>RNNModel</code>, <code>NBEATSModel</code>, <code>NHiTSModel</code>, <code>TFTModel</code></td></tr>
+</table>
+<div class="note"><p>Modele statystyczne są <strong>lokalne</strong> (jeden szereg). Modele ML i sieci mogą być <strong>globalne</strong>: jeden model na wielu szeregach.</p></div>
+</div>
+</div>
+</div>
+<aside class="notes">Darts to dziś jedna z najpopularniejszych bibliotek do szeregów w Pythonie. Dziś uczymy się jej krok po kroku, od kilku liczb.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Wstęp TimeSeries">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Jak działa Darts? Od liczb do TimeSeries</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<p class="lead">Najpierw zamieniamy listę liczb w obiekt <code>TimeSeries</code>.</p>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts import TimeSeries
+
+# szereg bez kalendarza: indeks 0, 1, 2, …
+s = TimeSeries.from_values([10, 12, 15, 14, 13, 18])
+print(len(s), s.n_components)
+print(s.values().ravel())
+</code></pre>
+<pre class="out sm">6 1
+[10. 12. 15. 14. 13. 18.]</pre>
+</div>
+<div>
+<ul class="points side">
+<li><code>from_values</code> to najprostszy konstruktor: lista albo tablica NumPy.</li>
+<li><code>len(s)</code> = liczba punktów w czasie.</li>
+<li><code>n_components</code> = ile wielkości mierzymy naraz (tu 1).</li>
+<li><code>values()</code> zwraca tablicę NumPy; <code>.ravel()</code> spłaszcza ją do wektora.</li>
+<li>Obiekt jest <strong>niezmienny</strong>: operacje zwracają nowy szereg.</li>
+</ul>
+<div class="quiz compact"><p class="q">Ile punktów ma <code>TimeSeries.from_values([1, 2, 3])</code>?</p><div class="opts"><button class="opt" data-ok="0">1</button><button class="opt" data-ok="1">3</button><button class="opt" data-ok="0">2</button></div><p class="explain">Każda liczba to jeden punkt w czasie, więc długość to 3.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="TimeSeries z pandas">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>TimeSeries z pandas: prawdziwe daty</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+import pandas as pd
+from darts import TimeSeries
+
+df = pd.DataFrame({
+    'time': pd.date_range('2026-03-01', periods=7, freq='D'),
+    'sprzedaz': [10, 12, 15, 11, 18, 20, 17]})
+
+s = TimeSeries.from_dataframe(
+    df, time_col='time', value_cols='sprzedaz')
+
+print(s.freq_str)
+print(s.start_time(), '->', s.end_time())
+print(s.values().ravel())
+</code></pre>
+<pre class="out sm">D
+2026-03-01 00:00:00 -&gt; 2026-03-07 00:00:00
+[10. 12. 15. 11. 18. 20. 17.]</pre>
+</div>
+<div>
+<ul class="points side">
+<li><code>time_col</code> to kolumna z datami, <code>value_cols</code> to wartość (albo lista kolumn).</li>
+<li><code>freq_str == 'D'</code> oznacza dane dzienne. Dla miesięcznych: <code>'MS'</code>, godzinowych: <code>'h'</code>.</li>
+<li>Kilka kolumn wartości = szereg <strong>wielowymiarowy</strong>.</li>
+<li>Gotowe zbiory: <code>from darts.datasets import AirPassengersDataset</code>, potem <code>.load()</code>.</li>
+<li>Eksport z powrotem: <code>s.to_dataframe()</code> (w starszych wersjach <code>pd_dataframe()</code>).</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="fit predict intuicja">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>fit i predict: co one robią?</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<svg class="diagram" viewBox="0 0 1100 100" style="width:100%;height:100px" role="img" aria-label="fit uczy na historii, predict generuje n kolejnych punktów">
+<rect x="10" y="25" width="420" height="50" rx="8" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="220" y="55" text-anchor="middle" font-weight="bold">historia: fit(series)</text>
+<text x="470" y="55" style="font-size:28px" fill="#666">→</text>
+<rect x="510" y="25" width="420" height="50" rx="8" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="720" y="55" text-anchor="middle" font-weight="bold">przyszłość: predict(n=3)</text>
+</svg>
+<div class="cols">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts import TimeSeries
+from darts.models import NaiveSeasonal
+
+s = TimeSeries.from_values([1, 2, 3, 4, 5, 6])
+model = NaiveSeasonal(K=2)   # "jak 2 kroki temu"
+model.fit(s)
+pred = model.predict(n=3)    # 3 kroki naprzód
+print(pred.values().ravel())
+</code></pre>
+<pre class="out sm">[5. 6. 5.]</pre>
+</div>
+<div>
+<ul class="points side">
+<li><code>fit(s)</code>: model zapamiętuje historię (tu: cykl ostatnich 2 wartości).</li>
+<li><code>predict(n=3)</code>: nie dostaje macierzy <code>X</code>. Dostaje <strong>horyzont</strong>: „podaj 3 kolejne punkty”.</li>
+<li><code>NaiveSeasonal(K=2)</code> powtarza ostatnie 2 wartości: 5, 6, potem znowu 5.</li>
+<li>Wynik to też <code>TimeSeries</code>, od razu po końcu historii.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Wynik policzony definicją NaiveSeasonal: cykl = ostatnie K punktów historii. To nie jest wynik uruchomionego Darts, ale dokładnie to, co robi ten model.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Ćwiczenie fit predict">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zrób to sam: predict(n)</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div class="blanks">
+<p class="small" style="margin-bottom:.3em">Szereg: <code>[8, 9, 10, 11]</code>. Model: <code>NaiveSeasonal(K=2)</code>.</p>
+<pre class="exo">model.fit(TimeSeries.from_values([8, 9, 10, 11]))
+pred = model.predict(n=4)
+<span class="c"># jakie 4 wartości?</span>
+print(pred.values().ravel())  <span class="c"># </span><input class="blank" size="14" data-re="^\[?10[, ]+11[, ]+10[, ]+11\]?$" data-sol="[10. 11. 10. 11.]" aria-label="prognoza"></pre>
+<button class="btn check">Sprawdź</button><button class="btn ghost show">Rozwiązanie</button>
+<p class="fb"></p>
+<p class="explain">Ostatnie <code>K=2</code> wartości to 10 i 11. Prognoza powtarza ten cykl: 10, 11, 10, 11.</p>
+</div>
+<div>
+<div class="quiz compact"><p class="q">Co oznacza <code>n</code> w <code>predict(n=12)</code>?</p><div class="opts"><button class="opt" data-ok="0">12 epok uczenia</button><button class="opt" data-ok="1">12 kroków naprzód po końcu historii</button><button class="opt" data-ok="0">12 cech wejściowych</button></div><p class="explain">W Darts <code>n</code> to horyzont prognozy, nie liczba cech ani epok.</p></div>
+<div class="quiz compact"><p class="q"><code>NaiveSeasonal(K=7)</code> na danych dziennych oznacza:</p><div class="opts"><button class="opt" data-ok="1">„jutro jak tydzień temu”</button><button class="opt" data-ok="0">„jutro jak wczoraj”</button><button class="opt" data-ok="0">średnią z 7 dni</button></div><p class="explain">Okres 7 to tydzień. Model kopiuje wartość sprzed 7 dni.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Podział train test">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Podział train / test w czasie</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts import TimeSeries
+
+# 21 dni: 3 tygodnie sprzedaży
+y = [10,12,15,14,13,18,9,
+     11,13,16,15,14,19,10,
+     12,14,17,16,15,20,11]
+s = TimeSeries.from_values(y)
+
+train, test = s.split_before(0.67)   # ~2/3 historii
+print(len(train), len(test))
+print('test:', test.values().ravel())
+</code></pre>
+<pre class="out sm">14 7
+test: [12. 14. 17. 16. 15. 20. 11.]</pre>
+<p class="small">Można też: <code>split_before(pd.Timestamp('1959-01-01'))</code> albo <code>s[:14]</code>, <code>s[14:]</code>.</p>
+</div>
+<div>
+<ul class="points side">
+<li>Train to <strong>przeszłość</strong>, test to <strong>przyszłość</strong>. Nigdy nie tasujemy wierszy.</li>
+<li><code>split_before(0.67)</code> tnie szereg po 67% długości.</li>
+<li>Model widzi tylko <code>train</code>. Na <code>test</code> sprawdzamy, czy trafił.</li>
+</ul>
+<svg class="diagram" viewBox="0 0 480 70" style="width:100%;height:70px"><rect x="10" y="15" width="280" height="35" rx="6" fill="#e8f0fe" stroke="#1a73d9"/><text x="150" y="38" text-anchor="middle">train (14)</text><rect x="295" y="15" width="140" height="35" rx="6" fill="#fff4e5" stroke="#e8710a"/><text x="365" y="38" text-anchor="middle">test (7)</text></svg>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="NaiveSeasonal przykład">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Przykład: NaiveSeasonal na małym szeregu</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.models import NaiveSeasonal, NaiveMean
+from darts.metrics import mae, mape
+
+model = NaiveSeasonal(K=7)          # tydzień
+model.fit(train)
+pred = model.predict(n=len(test))
+
+print('prawda:   ', test.values().ravel())
+print('prognoza: ', pred.values().ravel())
+print(f'MAE  = {mae(test, pred):.1f}')
+print(f'MAPE = {mape(test, pred):.1f}%')
+
+naive = NaiveMean(); naive.fit(train)
+print(f'MAPE średniej = {mape(test, naive.predict(len(test))):.1f}%')
+</code></pre>
+<pre class="out sm">prawda:    [12. 14. 17. 16. 15. 20. 11.]
+prognoza:  [11. 13. 16. 15. 14. 19. 10.]
+MAE  = 1.0
+MAPE = 6.9%
+MAPE średniej = 16.8%</pre>
+</div>
+<div>
+<ul class="points side">
+<li>Sezonowa naiwna kopiuje <strong>poprzedni tydzień</strong> z treningu: prawie trafia (błąd 1 na dzień).</li>
+<li><code>NaiveMean</code> przewiduje samą średnią treningu (13,5): MAPE 16,8%. Sezonowość tu wygrywa wyraźnie.</li>
+<li>Metryki Darts: <code>mae(prawda, prognoza)</code>, <code>mape(...)</code>. Kolejność: najpierw prawda.</li>
+<li>To jest poprzeczka: każdy „mądry” model powinien być <strong>nie gorszy</strong>.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Wyniki policzone definicją NaiveSeasonal/NaiveMean i wzorami MAE/MAPE (Node), zgodne z tym, co zrobi Darts dla tych modeli bazowych.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="AirPassengers Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>AirPassengers w Darts</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+import pandas as pd
+from darts.datasets import AirPassengersDataset
+from darts.models import NaiveSeasonal
+from darts.metrics import mape
+
+series = AirPassengersDataset().load()
+train, test = series.split_before(
+    pd.Timestamp('1959-01-01'))          # 120 + 24
+
+model = NaiveSeasonal(K=12)
+model.fit(train)
+pred = model.predict(n=24)
+print(f'MAPE = {mape(test, pred):.1f}%')
+</code></pre>
+<pre class="out sm">MAPE = 15.5%</pre>
+</div>
+<div>
+<ul class="points side">
+<li>Ten sam podział i ta sama sezonowa naiwna co wcześniej w pandas: <strong>15,5%</strong>.</li>
+<li>Kod jest krótszy: nie budujemy ręcznie <code>np.tile</code>.</li>
+<li>Dalej: porównamy z <code>ExponentialSmoothing</code> (Holt-Winters).</li>
+</ul>
+<div class="note"><p>Wynik 15,5% to ten sam, który policzyliśmy na slajdzie o prognozach bazowych. Darts dla <code>NaiveSeasonal</code> robi dokładnie to samo.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="ExponentialSmoothing">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Holt-Winters: ExponentialSmoothing</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.models import ExponentialSmoothing
+from darts.utils.utils import SeasonalityMode
+
+hw = ExponentialSmoothing(
+    seasonal=SeasonalityMode.MULTIPLICATIVE,
+    seasonal_periods=12)
+hw.fit(train)
+pred_hw = hw.predict(n=24)
+
+print('sezonowa naiwna:', f'{mape(test, pred):.1f}%')
+print('Holt-Winters:   ', f'{mape(test, pred_hw):.1f}%')
+test.plot(label='prawda')
+pred_hw.plot(label='Holt-Winters')
+</code></pre>
+<p class="small">Parametry α, β, γ Darts (przez statsmodels) dobiera sam. W naszej symulacji ręcznie dobrane dawały ok. <strong>7%</strong> MAPE.</p>
+</div>
+<div>
+<ul class="points side">
+<li>To ten sam model co w symulacji prognoz: poziom + trend + sezon multiplikatywny.</li>
+<li>Zmiana modelu = zmiana jednej klasy. Reszta (<code>fit</code>, <code>predict</code>, <code>mape</code>) bez zmian.</li>
+<li>Uruchomcie kod i porównajcie wynik z 15,5%. Potem spróbujcie <code>SeasonalityMode.ADDITIVE</code>.</li>
+</ul>
+<div class="note warn"><p>Dokładnej liczby MAPE z <code>ExponentialSmoothing</code> tu nie wpisujemy: zależy od wersji statsmodels. Spodziewajcie się wyniku wyraźnie lepszego niż 15,5%.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="TimeSeries API">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>TimeSeries: przydatne operacje</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+s = TimeSeries.from_values([10, 12, 15, 11, 18, 20, 17])
+
+print(s[:3].values().ravel())     # wycinek
+print(s.diff().values().ravel())  # różnicowanie
+print((s / 10).values().ravel())  # skalowanie
+</code></pre>
+<pre class="out sm">[10. 12. 15.]
+[ 2.  3. -4.  7.  2. -3.]
+[1.  1.2 1.5 1.1 1.8 2.  1.7]</pre>
+</div>
+<div>
+<table class="simple">
+<tr><th>operacja</th><th>metoda</th></tr>
+<tr><td>wycinek</td><td><code>s[:n]</code>, <code>s[a:b]</code>, <code>slice</code></td></tr>
+<tr><td>podział</td><td><code>split_before</code></td></tr>
+<tr><td>różnicowanie</td><td><code>diff()</code></td></tr>
+<tr><td>sklejanie</td><td><code>append</code>, <code>stack</code></td></tr>
+<tr><td>braki</td><td><code>from_dataframe(..., fill_missing_dates=True)</code></td></tr>
+<tr><td>wykres</td><td><code>s.plot()</code></td></tr>
+</table>
+<p class="small"><code>diff()</code> skraca szereg o 1: pierwszego przyrostu nie ma.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Statystyka Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Analiza szeregu: sezonowość i ACF</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.utils.statistics import (
+    check_seasonality, plot_acf,
+    extract_trend_and_seasonality)
+from darts.utils.utils import ModelMode
+
+for m in range(2, 25):
+    jest, okres = check_seasonality(series, m=m)
+    if jest:
+        print(f'sezonowość o okresie {okres}')
+
+plot_acf(series, m=12, alpha=0.05)
+
+trend, sezon = extract_trend_and_seasonality(
+    series, freq=12,
+    model=ModelMode.MULTIPLICATIVE)
+</code></pre>
+<pre class="out sm">sezonowość o okresie 12</pre>
+</div>
+<div>
+<ul class="points side">
+<li><code>check_seasonality</code> szuka istotnego szczytu ACF. Dla AirPassengers: okres <strong>12</strong>.</li>
+<li><code>plot_acf</code> rysuje słupki jak w naszej symulacji dekompozycji.</li>
+<li><code>extract_trend_and_seasonality</code> rozkłada szereg na trend i sezon.</li>
+<li>Test stacjonarności: <code>stationarity_test_adf(series)</code>.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Pętla po m pochodzi z Quickstart Darts. Wynik „okres 12” jest pewny dla AirPassengers.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Wiele modeli">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Wiele modeli w jednej pętli</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.models import (AutoARIMA, ExponentialSmoothing,
+                          NaiveDrift, NaiveSeasonal, Theta)
+
+modele = [
+    NaiveSeasonal(K=12),
+    NaiveDrift(),
+    ExponentialSmoothing(),
+    AutoARIMA(),
+    Theta(),
+]
+for model in modele:
+    model.fit(train)
+    pred = model.predict(n=len(test))
+    print(f'{model.__class__.__name__:22} '
+          f'MAPE = {mape(test, pred):.1f}%')
+</code></pre>
+</div>
+<div>
+<table class="simple">
+<tr><th>scikit-learn</th><th>Darts</th></tr>
+<tr><td><code>fit(X, y)</code></td><td><code>fit(series)</code></td></tr>
+<tr><td><code>predict(X)</code></td><td><code>predict(n=12)</code></td></tr>
+<tr><td><code>cross_val_score</code></td><td><code>backtest</code></td></tr>
+</table>
+<ul class="points side">
+<li>Zmiana modelu = jedna linijka. To główna zaleta Darts.</li>
+<li><code>NaiveDrift</code>: prosta przez pierwszy i ostatni punkt (trend, bez sezonu).</li>
+<li><code>Theta</code>: prosty i zaskakująco mocny punkt odniesienia.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Backtesting intuicja">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Backtesting: intuicja na małym szeregu</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<p class="lead" style="font-size:.95em">Szereg <code>[2,4,3,5,4,6,5,7,6,8]</code>. Model: <code>NaiveSeasonal(K=2)</code>, horyzont 1. Stoimy w kolejnych chwilach i prognozujemy 1 krok.</p>
+<table class="simple">
+<tr><th>widzimy do indeksu</th><th>prognoza</th><th>prawda</th><th>|błąd|</th></tr>
+<tr><td>0..3 → [2,4,3,5]</td><td>3</td><td>4</td><td>1</td></tr>
+<tr><td>0..4 → [2,4,3,5,4]</td><td>5</td><td>6</td><td>1</td></tr>
+<tr><td>0..5</td><td>4</td><td>5</td><td>1</td></tr>
+<tr><td>0..6</td><td>6</td><td>7</td><td>1</td></tr>
+<tr><td>0..7</td><td>5</td><td>6</td><td>1</td></tr>
+<tr><td>0..8</td><td>7</td><td>8</td><td>1</td></tr>
+</table>
+<p class="small">Średni MAE = 1,0. Prognoza = wartość sprzed 2 kroków (ostatni cykl <code>K=2</code>).</p>
+</div>
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+model = NaiveSeasonal(K=2)
+hist = model.historical_forecasts(
+    s, start=0.4, forecast_horizon=1,
+    stride=1, retrain=True)
+print(mae(s, hist))
+</code></pre>
+<pre class="out sm">1.0</pre>
+<ul class="points side">
+<li><code>historical_forecasts</code> robi właśnie tę tabelę automatycznie.</li>
+<li><code>backtest(..., metric=mape)</code> zwraca od razu średni błąd.</li>
+<li><code>retrain=True</code>: trening w każdym kroku.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Tabela i MAE=1 policzone ręcznie definicją NaiveSeasonal. historical_forecasts w Darts robi to samo dla modeli bazowych.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Backtesting Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>historical_forecasts i backtest</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<svg class="diagram" viewBox="0 0 560 130" style="width:100%;height:130px" role="img" aria-label="Okno rozszerzające się w czasie">
+<text x="0" y="16" style="font-size:15px" fill="#666">start przesuwa się, horyzont stały</text>
+<rect x="10" y="28" width="200" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="212" y="28" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
+<rect x="10" y="58" width="260" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="272" y="58" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
+<rect x="10" y="88" width="320" height="22" fill="#e8f0fe" stroke="#1a73d9"/><rect x="332" y="88" width="60" height="22" fill="#fff4e5" stroke="#e8710a"/>
+</svg>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+hist = model.historical_forecasts(
+    series, start=pd.Timestamp('1957-01-01'),
+    forecast_horizon=3, stride=1, retrain=True)
+print(mape(series, hist))
+
+blad = model.backtest(
+    series, start=0.7, forecast_horizon=3,
+    metric=mape)
+</code></pre>
+</div>
+<div>
+<ul class="points side">
+<li>Udajemy, że stoimy w kolejnych miesiącach przeszłości i prognozujemy kilka kroków naprzód.</li>
+<li>Średni błąd z wielu okien jest pewniejszy niż jeden podział train/test.</li>
+<li><code>start=0.7</code>: zaczynamy po 70% szeregu.</li>
+</ul>
+<div class="quiz compact"><p class="q">Dlaczego nie losowa walidacja krzyżowa?</p><div class="opts"><button class="opt" data-ok="0">bo jest za wolna</button><button class="opt" data-ok="1">bo model uczyłby się na przyszłości względem testu</button><button class="opt" data-ok="0">bo Darts jej nie ma</button></div><p class="explain">Losowy fold miesza przeszłość z przyszłością. Wynik wychodzi zbyt optymistyczny.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Lags intuicja">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Intuicja: opóźnienia (lags)</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<p class="lead">Modele ML w Darts nie dostają „magicznie” szeregu. Zamieniają go w <strong>tabelę cech</strong>: „co było 1, 2, … kroków temu?”.</p>
+<div class="cols">
+<div>
+<table class="simple">
+<tr><th>czas</th><th>y</th><th>lag 1 (wczoraj)</th><th>cel (dziś)</th></tr>
+<tr><td>1</td><td>10</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>12</td><td>10</td><td>12</td></tr>
+<tr><td>3</td><td>15</td><td>12</td><td>15</td></tr>
+<tr><td>4</td><td>14</td><td>15</td><td>14</td></tr>
+<tr><td>5</td><td>13</td><td>14</td><td>13</td></tr>
+<tr><td>6</td><td>18</td><td>13</td><td>18</td></tr>
+</table>
+</div>
+<div>
+<ul class="points side">
+<li><code>lags=1</code>: jedna cecha = wartość z poprzedniego kroku.</li>
+<li><code>lags=12</code>: 12 cech = ostatni rok (dla danych miesięcznych).</li>
+<li>Model uczy się: <em>z tych cech przewidź kolejne wartości</em>.</li>
+<li>To ten sam pomysł co <code>shift(1)</code> w pandas, tylko zautomatyzowany.</li>
+</ul>
+<div class="quiz compact"><p class="q">Dane godzinowe, rytm dobowy. Ile lagów warto zacząć?</p><div class="opts"><button class="opt" data-ok="0">2</button><button class="opt" data-ok="1">24</button><button class="opt" data-ok="0">365</button></div><p class="explain">Doba to 24 godziny: model powinien widzieć przynajmniej jeden pełny cykl.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Regresja">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Model regresyjny: LinearRegressionModel</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.models import LinearRegressionModel
+
+model = LinearRegressionModel(
+    lags=12,                    # 12 ostatnich miesięcy
+    output_chunk_length=12,     # prognoza 12 kroków naraz
+    add_encoders={
+        'datetime_attribute': {'future': ['month']}})
+model.fit(train)
+pred = model.predict(n=24)
+print(mape(test, pred))
+</code></pre>
+</div>
+<div>
+<ul class="points side">
+<li>Darts buduje tabelę opóźnień i uczy zwykłą regresję liniową (scikit-learn).</li>
+<li><code>add_encoders</code>: automatyczna cecha kalendarza (numer miesiąca) jako <strong>kowariata przyszła</strong>.</li>
+<li><strong>Kowariaty przeszłe</strong> (<code>past_covariates</code>): znane tylko do teraz (zmierzona wilgotność).</li>
+<li><strong>Kowariaty przyszłe</strong> (<code>future_covariates</code>): znane naprzód (plan podlewania, święta).</li>
+</ul>
+<div class="note warn"><p>Drzewa (LightGBM) nie ekstrapolują trendu. Przy rosnącym szeregu lepiej regresja liniowa albo uczenie na <code>series.diff()</code>.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Ćwiczenie lags">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Zrób to sam: lags i kowariaty</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div class="blanks">
+<p class="small" style="margin-bottom:.3em">Uzupełnij kod modelu na dane miesięczne z sezonem rocznym.</p>
+<pre class="exo">model = LinearRegressionModel(
+    lags=<input class="blank" size="3" data-re="^12$" data-sol="12" aria-label="lags">,
+    output_chunk_length=<input class="blank" size="3" data-re="^12$" data-sol="12" aria-label="chunk">)
+model.<input class="blank" size="10" data-re="^fit\(train\)$" data-sol="fit(train)" aria-label="fit">
+pred = model.predict(n=<input class="blank" size="3" data-re="^24$" data-sol="24" aria-label="n">)</pre>
+<button class="btn check">Sprawdź</button><button class="btn ghost show">Rozwiązanie</button>
+<p class="fb"></p>
+<p class="explain">Rok = 12 miesięcy opóźnień i 12 kroków wyjścia. Horyzont testu AirPassengers to 24 miesiące.</p>
+</div>
+<div>
+<div class="quiz compact"><p class="q">Znasz z góry plan podlewania na przyszły tydzień. Jak go podać?</p><div class="opts"><button class="opt" data-ok="0"><code>past_covariates</code></button><button class="opt" data-ok="1"><code>future_covariates</code></button><button class="opt" data-ok="0">nie da się</button></div><p class="explain">Plan jest znany także w przyszłości, więc to kowariata przyszła.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Sieci">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sieci neuronowe i modele globalne</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.dataprocessing.transformers import Scaler
+from darts.models import NBEATSModel
+
+scaler = Scaler()
+train_s = scaler.fit_transform(train)
+
+model = NBEATSModel(
+    input_chunk_length=24,
+    output_chunk_length=12,
+    n_epochs=100, random_state=42)
+model.fit(train_s)
+pred = scaler.inverse_transform(
+    model.predict(n=24))
+</code></pre>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+# jeden model, wiele czujników
+model.fit([c1, c2, c3])
+model.predict(n=12, series=c_nowy)
+</code></pre>
+</div>
+<div>
+<ul class="points side">
+<li>Sieć uczy się na parach okien: wejście → wyjście.</li>
+<li>Dane trzeba <strong>skalować</strong>, a prognozę odskalować.</li>
+<li><strong>Model globalny</strong>: wspólne wzorce z wielu szeregów; działa też dla nowego czujnika.</li>
+<li>144 punkty AirPassengers to za mało dla sieci. Sieci wygrywają przy długich lub wielu szeregach.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Probabilistyczne">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Prognozy probabilistyczne</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+model = ExponentialSmoothing()
+model.fit(train)
+pred = model.predict(n=24, num_samples=500)
+
+pred.plot(low_quantile=0.05, high_quantile=0.95)
+mediana = pred.quantile(0.5)
+</code></pre>
+<ul class="points side">
+<li>Zamiast jednej liczby: <strong>przedział</strong>, w którym wynik znajdzie się z prawdopodobieństwem 90%.</li>
+<li>Darts trzyma wiele trajektorii jako próbki w <code>TimeSeries</code>.</li>
+</ul>
+</div>
+<div>
+<div class="quiz compact"><p class="q">Pasmo 5–95% na jutro: 18–24 °C. Czujnik pokazuje 31 °C. Co to sugeruje?</p><div class="opts"><button class="opt" data-ok="1">anomalie: pomiar daleko poza przedziałem</button><button class="opt" data-ok="0">zwykły szum</button><button class="opt" data-ok="0">że model trzeba trenować rzadziej</button></div><p class="explain">Wartość daleko poza pasmem 90% to kandydat na awarię albo nagłą zmianę.</p></div>
+<div class="note"><p>Zastosowania: zapas magazynowy, rezerwa mocy, wykrywanie anomalii przez porównanie z pasmem.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Anomalie intuicja">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Anomalie: trzy kroki</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<svg class="diagram" viewBox="0 0 1180 90" style="width:100%;height:90px" role="img" aria-label="model, scorer, detektor">
+<defs><marker id="ar13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666"/></marker></defs>
+<rect x="10" y="15" width="250" height="60" rx="8" fill="#e8f0fe" stroke="#1a73d9" stroke-width="2"/><text x="135" y="41" text-anchor="middle" font-weight="bold">1. model</text><text x="135" y="63" text-anchor="middle" style="font-size:15px" fill="#666">co powinno być?</text>
+<line x1="265" y1="45" x2="345" y2="45" stroke="#666" stroke-width="2" marker-end="url(#ar13)"/>
+<rect x="350" y="15" width="250" height="60" rx="8" fill="#fff4e5" stroke="#e8710a" stroke-width="2"/><text x="475" y="41" text-anchor="middle" font-weight="bold">2. scorer</text><text x="475" y="63" text-anchor="middle" style="font-size:15px" fill="#666">jak bardzo odbiega?</text>
+<line x1="605" y1="45" x2="685" y2="45" stroke="#666" stroke-width="2" marker-end="url(#ar13)"/>
+<rect x="690" y="15" width="250" height="60" rx="8" fill="#f3faee" stroke="#53ae12" stroke-width="2"/><text x="815" y="41" text-anchor="middle" font-weight="bold">3. detektor</text><text x="815" y="63" text-anchor="middle" style="font-size:15px" fill="#666">czy to już alarm?</text>
+<line x1="945" y1="45" x2="1025" y2="45" stroke="#666" stroke-width="2" marker-end="url(#ar13)"/>
+<rect x="1030" y="15" width="140" height="60" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="2"/><text x="1100" y="51" text-anchor="middle" font-weight="bold">0 / 1</text>
+</svg>
+<div class="cols">
+<ul class="points side">
+<li><strong>Model</strong> prognozuje normalne zachowanie.</li>
+<li><strong>Scorer</strong> liczy odległość prawdy od prognozy (np. |błąd|).</li>
+<li><strong>Detektor</strong> porównuje wynik z progiem (kwantyl, stała) i zwraca 0/1.</li>
+</ul>
+<ul class="points side">
+<li>Przykład intuicyjny: prognoza 20, pomiar 21 → wynik mały. Pomiar 40 → wynik duży → alarm.</li>
+<li>To samo robiliśmy „ręcznie” w River (z-score). Darts daje gotowy potok.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Anomalie kod">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Anomalie w kodzie: darts.ad</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+from darts.ad import (ForecastingAnomalyModel,
+                      NormScorer, QuantileDetector)
+from darts.models import LinearRegressionModel
+
+am = ForecastingAnomalyModel(
+    model=LinearRegressionModel(lags=24),
+    scorer=NormScorer(ord=1))
+am.fit(train, allow_model_training=True)
+
+scores = am.score(test)              # |prawda − prognoza|
+det = QuantileDetector(high_quantile=0.99)
+det.fit(am.score(train))             # próg z normalnych danych
+anomalie = det.detect(scores)        # TimeSeries 0/1
+</code></pre>
+</div>
+<div>
+<ul class="points side">
+<li><code>NormScorer(ord=1)</code>: suma wartości bezwzględnych błędu.</li>
+<li><code>QuantileDetector(0.99)</code>: alarm, gdy wynik &gt; 99. percentyla z treningu.</li>
+<li>Są też <code>KMeansScorer</code>, <code>PyODScorer</code>, <code>ThresholdDetector</code>.</li>
+</ul>
+<div class="note warn"><p>Nazwy metod w <code>darts.ad</code> bywały zmieniane między wersjami. Przed zajęciami sprawdźcie dokumentację zainstalowanej wersji.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Wzrosty i spadki">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Wzrosty i spadki: CUSUM na resztach</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<p class="lead" style="font-size:.9em">Reszta = prawda − prognoza. Długo dodatnie reszty = <strong>wzrost</strong> poziomu, długo ujemne = <strong>spadek</strong>.</p>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+def cusum(x, k=0.5, h=3.0):
+    s_up = s_dn = 0.0
+    for i, r in enumerate(x):
+        s_up = max(0.0, s_up + r - k)
+        s_dn = max(0.0, s_dn - r - k)
+        if s_up &gt; h:
+            yield i, 'wzrost'; s_up = s_dn = 0.0
+        elif s_dn &gt; h:
+            yield i, 'spadek'; s_up = s_dn = 0.0
+
+reszty = [0.2, -0.4, 0.1, 1.5, 1.8, 1.2, 1.6,
+          -0.3, -1.9, -2.2, -1.7]
+for i, kierunek in cusum(reszty):
+    print(i, kierunek)
+</code></pre>
+<pre class="out sm">6 wzrost
+9 spadek</pre>
+</div>
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+model = LinearRegressionModel(lags=24)
+model.fit(train)
+reszty = model.residuals(
+    series, start=test.start_time(),
+    forecast_horizon=1, retrain=False)
+r = reszty.values().ravel()
+for i, k in cusum(r / r.std()):
+    print(reszty.time_index[i], k)
+</code></pre>
+<ul class="points side">
+<li><code>residuals</code> w Darts: prognozy historyczne na 1 krok minus prawda.</li>
+<li>Dzielimy przez odchylenie std., żeby <code>k</code> i <code>h</code> były w „sigmach”.</li>
+<li>Pojedynczy pik zwykle nie alarmuje; CUSUM reaguje na <strong>trwałą</strong> zmianę.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Wynik 6 wzrost / 9 spadek policzony tym samym algorytmem. CUSUM Page'a (1954); w Darts nie ma gotowej klasy, ale reszty są idealnym wejściem.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Symulacja CUSUM">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Symulacja: CUSUM wykrywa wzrosty i spadki</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="sim" id="cusumsim">
+  <div class="simctl">
+    <button class="btn" data-act="play">Start / pauza</button>
+    <button class="btn" data-act="up" style="background:var(--orange);border-color:var(--orange)">poziom w górę</button>
+    <button class="btn ghost" data-act="down">poziom w dół</button>
+    <button class="btn ghost" data-act="spike">pojedynczy skok</button>
+    <button class="btn ghost" data-act="reset">Reset</button>
+    <label>k: <select class="ck"><option value="0.25">0,25</option><option value="0.5" selected>0,5</option><option value="1">1</option></select></label>
+    <label>h: <select class="ch"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
+    <span class="stat cstat"></span>
+  </div>
+  <svg class="cplot" viewBox="0 0 1000 300" preserveAspectRatio="none" style="width:100%;height:290px"></svg>
+  <pre class="console"></pre>
+</div>
+</div>
+<aside class="notes">Pojedynczy skok: S+ podskakuje, ale wraca do zera, alarmu brak (przy h=5). Przesunięcie o 1 sigma: alarm po kilkunastu punktach. Małe h: szybciej, ale fałszywe alarmy na samym szumie. Duże k: przegapia małe zmiany. Kolor linii alarmu pokazuje kierunek: pomarańczowa to wzrost (S⁺), fioletowa to spadek (S⁻).</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Darts online">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Czy Darts ma tryb online?</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<div>
+<p class="lead"><strong>Krótko: nie w sensie River.</strong></p>
+<ul class="points side">
+<li>Nie ma <code>learn_one</code>. Modele uczą się przez <code>fit()</code> na całym szeregu (albo wielu szeregach).</li>
+<li>Nowe dane = okresowy <strong>ponowny trening</strong> (np. co noc) i podmiana pliku modelu.</li>
+<li><strong>Modele globalne</strong> (regresyjne, sieci): trenujemy offline, w strumieniu tylko <code>predict(n, series=okno)</code> — to trwa milisekundy.</li>
+<li><strong>Modele lokalne</strong> (Holt-Winters, Theta): trzeba <code>fit</code> na każdym oknie, więc rzadziej.</li>
+</ul>
+</div>
+<div>
+<div class="quiz compact"><p class="q">Pomiar co sekundę, model ma się uczyć po każdym pomiarze. Co wybrać?</p><div class="opts"><button class="opt" data-ok="1">River: <code>learn_one</code></button><button class="opt" data-ok="0">Darts: <code>fit()</code> po każdym pomiarze</button></div><p class="explain">Darts nie uczy się przyrostowo. Darts prognozuje na oknach; River nadąża za dryfem po każdym zdarzeniu.</p></div>
+<div class="note"><p>Dobry podział ról: River do szybkich alarmów, Darts co kilka minut / co noc do dokładniejszej prognozy na historii.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Streamz + Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Darts w potoku Streamz</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols wl">
+<div>
+<pre class="code-wrap sm"><code class="language-python" data-trim data-noescape>
+import pandas as pd
+from streamz import Stream
+from darts import TimeSeries
+from darts.models import LinearRegressionModel
+
+model = LinearRegressionModel.load('model_temp.pkl')
+
+def prognoza(okno):              # 48 ostatnich pomiarów
+    df = pd.DataFrame(list(okno))
+    s = TimeSeries.from_dataframe(
+        df, time_col='time', value_cols='temp', freq='min')
+    pred = model.predict(n=10, series=s)
+    return float(pred.values().max())
+
+source = Stream()
+(source.sliding_window(48, return_partial=False)
+       .map(prognoza)
+       .filter(lambda t: t &gt; 35)
+       .sink(lambda t: print('ZA 10 MIN ZA GORĄCO', t)))
+</code></pre>
+</div>
+<div>
+<ul class="points side">
+<li>Trening offline → <code>save</code>. W potoku tylko predykcja na oknie.</li>
+<li>Okno musi mieć co najmniej tyle punktów, ile wynosi <code>lags</code>.</li>
+<li>Przy wielu czujnikach: osobne okno, ten sam model globalny.</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">Wzorzec mikrowsadowy: Streamz tnie strumień na okna, Darts analizuje okno.</aside>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Porównanie">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Darts na tle innych bibliotek (2026)</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<table class="simple">
+<tr><th>biblioteka</th><th>tryb</th><th>mocne strony</th><th>uwagi</th></tr>
+<tr><td><strong>Darts</strong> (Unit8)</td><td>wsadowy</td><td>jedno API dla modeli statystycznych, ML i sieci; backtesting, kowariaty, anomalie</td><td>aktywnie rozwijana</td></tr>
+<tr><td><strong>River</strong></td><td>online</td><td>uczenie po jednym zdarzeniu, ADWIN, Holt-Winters online</td><td>prostsze modele</td></tr>
+<tr><td><strong>statsmodels</strong></td><td>wsadowy</td><td>ARIMA, ETS, STL, testy ADF/KPSS</td><td>fundament wielu bibliotek</td></tr>
+<tr><td><strong>StatsForecast</strong></td><td>wsadowy</td><td>bardzo szybkie AutoARIMA/ETS dla tysięcy szeregów</td><td>tylko modele statystyczne</td></tr>
+<tr><td><strong>sktime</strong></td><td>wsadowy</td><td>API sklearn także dla klasyfikacji szeregów</td><td>szeroka, bardziej złożona</td></tr>
+<tr><td><strong>Prophet</strong></td><td>wsadowy</td><td>trend + sezony + święta</td><td>dostępny też w Darts</td></tr>
+</table>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Quiz Darts">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Sprawdź się: szeregi czasowe i Darts</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="quiz compact"><p class="q">Jak podzielić szereg na trening i test?</p><div class="opts"><button class="opt" data-ok="0">losowo 80/20</button><button class="opt" data-ok="1">chronologicznie, np. <code>split_before</code></button><button class="opt" data-ok="0">co drugi punkt do testu</button></div><p class="explain">Test ma udawać przyszłość.</p></div>
+<div class="quiz compact"><p class="q">Co oznacza <code>model.predict(n=12)</code>?</p><div class="opts"><button class="opt" data-ok="0">predykcję dla 12 wierszy X</button><button class="opt" data-ok="1">12 kroków naprzód po historii</button><button class="opt" data-ok="0">12 epok uczenia</button></div><p class="explain"><code>n</code> to horyzont prognozy.</p></div>
+<div class="quiz compact"><p class="q"><code>NaiveSeasonal(K=2)</code> na <code>[1,2,3,4,5,6]</code>, <code>predict(n=3)</code> daje:</p><div class="opts"><button class="opt" data-ok="0">[6, 6, 6]</button><button class="opt" data-ok="1">[5, 6, 5]</button><button class="opt" data-ok="0">[4, 5, 6]</button></div><p class="explain">Ostatni cykl to 5, 6; potem znowu 5.</p></div>
+<div class="quiz multi compact"><p class="q">Które zdania są prawdziwe? (zaznacz wszystkie)</p><div class="opts"><button class="opt" data-ok="1">jedno API <code>fit</code>/<code>predict</code> dla wielu modeli</button><button class="opt" data-ok="0">Darts ma <code>learn_one</code> jak River</button><button class="opt" data-ok="1">model globalny uczy się na wielu szeregach</button><button class="opt" data-ok="1"><code>historical_forecasts</code> służy do backtestingu</button></div><button class="btn check">Sprawdź</button><p class="explain">Darts nie uczy się przyrostowo. Pozostałe zdania są prawdziwe.</p></div>
+</div>
+</section>
+
+<section data-background-color="#ffffff" data-keywords="Podsumowanie">
 <div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Podsumowanie wykładu</strong></span></p></div>
 <div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
 <div class="el box" style="left:2%;top:20%;width:96%;height:78%">
 <ul class="points">
-<li><strong>Korutyna</strong> to funkcja, którą można wstrzymać i wznowić. W Pythonie wyrosła z generatorów (<code>send</code>, <code>yield from</code>), a od 3.5 ma składnię <code>async def</code> / <code>await</code>.</li>
-<li>Wywołanie korutyny tylko tworzy obiekt. Uruchamia ją <code>await</code>, <code>asyncio.run()</code> albo zadanie (<code>create_task</code>, <code>TaskGroup</code>).</li>
-<li><strong>Pętla zdarzeń</strong> w jednym wątku przełącza zadania w miejscach <code>await</code>: współbieżność bez równoległości, idealna dla I/O.</li>
-<li>Kolejne <code>await</code> są sekwencyjne. Współbieżność dają <code>gather</code> i <code>TaskGroup</code>, a limity czasu <code>asyncio.timeout</code>.</li>
-<li>Nigdy nie blokuj pętli: <code>time.sleep</code>, <code>requests</code> i obliczenia przenosimy do <code>to_thread</code> lub executorów.</li>
-<li>Synchronizacja: <code>asyncio.Lock</code>, <code>Semaphore</code>, <code>Queue</code>. Wyścigi są możliwe tylko na <code>await</code>.</li>
+<li><strong>Szereg czasowy:</strong> pomiary w czasie; trend, sezonowość, reszta; ACF i różnicowanie.</li>
+<li><strong>Prognozy:</strong> podział chronologiczny, MAE/MAPE, zawsze porównanie z naiwną (AirPassengers: 15,5%).</li>
+<li><strong>Darts:</strong> <code>TimeSeries</code> → <code>fit</code> → <code>predict(n)</code>; modele bazowe, statystyczne, ML (lags, kowariaty) i sieci; backtesting.</li>
+<li><strong>Anomalie i zmiany:</strong> <code>darts.ad</code>; CUSUM na resztach wykrywa trwałe wzrosty i spadki.</li>
+<li><strong>Strumień:</strong> Darts nie jest online; trenujemy offline, w Streamz wołamy <code>predict(series=okno)</code>.</li>
 </ul>
-<div class="note"><p><strong>Laboratorium:</strong> korutyny i async w Python.</p>
-<p><strong>Następny wykład (16.12):</strong> dane sensoryczne, serwer i broker danych, biblioteki przetwarzania strumieniowego.</p></div>
 </div>
 </section>
+
+<section data-background-color="#ffffff" data-keywords="Referencje">
+<div class="el text" style="left:2.179%;top:2.158%;width:93.682%;height:10.788%;"><p><span style="font-size:2.25em"><strong>Referencje</strong></span></p></div>
+<div class="el shape horizontal-line" style="left:1.089%;top:15.103%;width:96.950%;height:3.098%;"><div style="border-top:0.625em solid rgb(83, 174, 18)"></div></div>
+<div class="el box" style="left:2%;top:20%;width:96%;height:78%">
+<div class="cols">
+<ul class="points side" style="overflow-wrap:anywhere">
+<li>https://unit8co.github.io/darts/</li>
+<li>https://github.com/unit8co/darts</li>
+<li>J. Herzen i in., Darts: User-Friendly Modern Machine Learning for Time Series, JMLR 23 (2022)</li>
+<li>R. J. Hyndman, G. Athanasopoulos, Forecasting: Principles and Practice, https://otexts.com/fpp3/</li>
+</ul>
+<ul class="points side" style="overflow-wrap:anywhere">
+<li>B. N. Oreshkin i in., N-BEATS, ICLR 2020</li>
+<li>V. Assimakopoulos, K. Nikolopoulos, The theta model, IJF 16 (2000)</li>
+<li>E. S. Page, Continuous inspection schemes, Biometrika 41 (1954)</li>
+<li>https://pandas.pydata.org/docs/user_guide/timeseries.html</li>
+</ul>
+</div>
+</div>
+</section>
+
+
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
@@ -1511,209 +1482,232 @@ document.querySelectorAll('.blanks').forEach(b => {
   inputs.forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') check(); }));
 });
 
-// ---------- event loop step by step ----------
-const loopSim = (() => {
-  const root = document.getElementById('loopsim'); if (!root) return null;
-  const code = sleepLine => ['import asyncio, time', '', 'async def praca(nazwa, czas):', '    print(nazwa, "start")', sleepLine, '    print(nazwa, "koniec")', '',
-    'async def main():', '    a = asyncio.create_task(praca("A", 2))', '    b = asyncio.create_task(praca("B", 1))', '    await a', '    await b', '', 'asyncio.run(main())'];
-  const LINES = { async: code('    await asyncio.sleep(czas)'), block: code('    time.sleep(czas)          # blokuje!') };
-  const W = (id, txt) => ({ id, txt });
-  const S0 = { t: 0, run: null, ready: ['main'], wait: [], out: '', hl: [11], stat: 'run',
-    msg: '<code>asyncio.run()</code> tworzy pętlę zdarzeń i opakowuje <code>main()</code> w zadanie. Nic jeszcze się nie wykonało.' };
-  const S1 = { t: 0, run: 'main', ready: ['A', 'B'], wait: [W('main', 'czeka na A')], out: '', hl: [6, 7, 8], stat: 'run',
-    msg: '<code>main</code> tworzy dwa zadania (trafiają do kolejki gotowych, ale jeszcze nie ruszają) i na <code>await a</code> oddaje sterowanie pętli.' };
-  const STEPS = {
-    async: [S0, S1,
-      { t: 0, run: 'A', ready: ['B'], wait: [W('main', 'czeka na A'), W('A', 'budzik t = 2 s')], out: 'A start', hl: [1, 2], stat: 'run',
-        msg: 'Pętla bierze pierwsze gotowe zadanie. A wypisuje „start”, a na <code>await asyncio.sleep(2)</code> nastawia budzik i oddaje sterowanie.' },
-      { t: 0, run: 'B', ready: [], wait: [W('main', 'czeka na A'), W('A', 'budzik t = 2 s'), W('B', 'budzik t = 1 s')], out: 'B start', hl: [1, 2], stat: 'run',
-        msg: 'B robi to samo. Teraz obie operacje czekają <strong>jednocześnie</strong>.' },
-      { t: 1, run: null, ready: ['B'], wait: [W('main', 'czeka na A'), W('A', 'budzik t = 2 s')], out: '', hl: [], stat: 'sleep',
-        msg: 'Nic nie jest gotowe, więc pętla śpi w <code>epoll</code> do najbliższego budzika. Przy t = 1 s B wraca do kolejki gotowych.' },
-      { t: 1, run: 'B', ready: [], wait: [W('main', 'czeka na A'), W('A', 'budzik t = 2 s')], out: 'B koniec', hl: [3], stat: 'run',
-        msg: 'B kończy pracę. <code>main</code> czeka na A, a nie na B, więc dalej śpi.' },
-      { t: 2, run: null, ready: ['A'], wait: [W('main', 'czeka na A')], out: '', hl: [], stat: 'sleep',
-        msg: 'Pętla śpi do t = 2 s: budzik A.' },
-      { t: 2, run: 'A', ready: ['main'], wait: [], out: 'A koniec', hl: [3], stat: 'run',
-        msg: 'A kończy pracę, więc zadanie, które na nie czekało (<code>main</code>), wraca do kolejki gotowych.' },
-      { t: 2, run: 'main', ready: [], wait: [], out: '', hl: [8, 9], stat: 'done',
-        msg: '<code>await a</code> zwraca wynik, a B jest już zakończone, więc <code>await b</code> nie czeka. Całość trwała <strong>2 s</strong>: tyle, ile najdłuższa operacja, a nie 1 + 2.' }],
-    block: [S0, S1,
-      { t: 2, run: 'A', ready: ['B'], wait: [W('main', 'czeka na A')], out: 'A start', hl: [1, 2], blk: true, stat: 'block',
-        msg: 'A wywołuje <code>time.sleep(2)</code>: zwykłą funkcję, która usypia <strong>cały wątek</strong>. Pętla stoi 2 s, a gotowe zadanie B nie może ruszyć.' },
-      { t: 2, run: 'A', ready: ['B', 'main'], wait: [], out: 'A koniec', hl: [3], stat: 'run',
-        msg: 'Dopiero teraz A kończy pracę i budzi <code>main</code>.' },
-      { t: 3, run: 'B', ready: ['main'], wait: [], out: 'B start', hl: [1, 2], blk: true, stat: 'block',
-        msg: 'B też blokuje wątek, tym razem na 1 s.' },
-      { t: 3, run: 'B', ready: ['main'], wait: [], out: 'B koniec', hl: [3], stat: 'run', msg: 'B kończy pracę.' },
-      { t: 3, run: 'main', ready: [], wait: [], out: '', hl: [8, 9], stat: 'done',
-        msg: 'Całość trwała <strong>3 s = 2 + 1</strong>, jak w kodzie sekwencyjnym. Jedno blokujące wywołanie odbiera korzyści z asyncio wszystkim zadaniom.' }]
-  };
-  const STAT = { run: ['', 'pętla działa'], sleep: ['sleep', 'pętla śpi (epoll)'], block: ['block', 'pętla ZABLOKOWANA'], done: ['', 'main zakończone'] };
-  const chip = id => `<span class="chip t${id === 'main' ? 'M' : id}">${id}</span>`;
-  let mode = 'async', pos;
-  const render = () => {
-    const s = STEPS[mode][pos];
-    root.querySelector('.steps').innerHTML = LINES[mode].map((l, k) =>
-      `<li class="${s.hl.includes(k - 2) ? (s.blk && k === 4 ? 'blk' : 'hl') : ''}">${l.replace(/</g, '&lt;') || ' '}</li>`).join('');
-    root.querySelector('.clock').textContent = `t = ${s.t} s`;
-    const st = root.querySelector('.lstat'); st.className = 'lstat ' + STAT[s.stat][0]; st.textContent = STAT[s.stat][1];
-    root.querySelector('.run').innerHTML = s.run ? chip(s.run) : '<span class="small">nic</span>';
-    root.querySelector('.ready').innerHTML = s.ready.map(chip).join(' ') || '<span class="small">pusto</span>';
-    root.querySelector('.wait').innerHTML = s.wait.map(w => chip(w.id).replace('</span>', ` <small>${w.txt}</small></span>`)).join(' ') || '<span class="small">pusto</span>';
-    const outs = STEPS[mode].slice(0, pos + 1).map(x => x.out).filter(Boolean);
-    const c = root.querySelector('.console');
-    c.textContent = outs.join('\n'); c.scrollTop = c.scrollHeight;
-    root.querySelector('.msg').innerHTML = `<b>Krok ${pos + 1}/${STEPS[mode].length}.</b> ` + s.msg;
-    root.querySelector('[data-act=step]').disabled = pos >= STEPS[mode].length - 1;
-  };
-  const reset = () => { pos = 0; render(); };
-  root.addEventListener('click', e => {
-    const a = e.target.closest('[data-act]')?.dataset.act;
-    if (a === 'step' && pos < STEPS[mode].length - 1) { pos++; render(); }
-    if (a === 'reset') reset();
-  });
-  root.querySelectorAll('input[name=loopmode]').forEach(r => r.addEventListener('change', () => { mode = r.value; reset(); }));
-  reset();
-  return {};
-})();
 
-// ---------- sequential vs concurrent timeline ----------
-const gSim = (() => {
-  const root = document.getElementById('gsim'); if (!root) return null;
-  const $ = c => root.querySelector(c);
-  const K = s => `<span class="k">${s}</span>`;
-  const CODE = {
-    seq: d => `${K('async def')} main():\n    ${K('await')} pobierz("A", ${d[0]})\n    ${K('await')} pobierz("B", ${d[1]})\n    ${K('await')} pobierz("C", ${d[2]})`,
-    task: d => `${K('async def')} main():\n    a = asyncio.create_task(pobierz("A", ${d[0]}))\n    b = asyncio.create_task(pobierz("B", ${d[1]}))\n    c = asyncio.create_task(pobierz("C", ${d[2]}))\n    ${K('await')} a; ${K('await')} b; ${K('await')} c`,
-    gather: d => `${K('async def')} main():\n    ${K('await')} asyncio.gather(pobierz("A", ${d[0]}),\n                         pobierz("B", ${d[1]}),\n                         pobierz("C", ${d[2]}))`,
-    tg: d => `${K('async def')} main():\n    ${K('async with')} asyncio.TaskGroup() ${K('as')} tg:\n        tg.create_task(pobierz("A", ${d[0]}))\n        tg.create_task(pobierz("B", ${d[1]}))\n        tg.create_task(pobierz("C", ${d[2]}))`,
-    block: d => `${K('async def')} main():\n    ${K('await')} asyncio.gather(pobierz("A", ${d[0]}),\n                         pobierz("B", ${d[1]}),\n                         pobierz("C", ${d[2]}))`
-  };
-  const FN = { normal: `${K('async def')} pobierz(nazwa, s):\n    ${K('await')} asyncio.sleep(s)   <span class="c"># np. zapytanie HTTP</span>\n\n`,
-    block: `${K('async def')} pobierz(nazwa, s):\n    time.sleep(s)            <span class="c"># blokuje pętlę!</span>\n\n` };
-  const VERD = {
-    seq: 'Każde <code>await</code> czeka na koniec poprzedniej operacji: czas to <strong>suma</strong>.',
-    task: 'Zadania ruszają przy pierwszym <code>await</code> i czekają jednocześnie: czas to <strong>maksimum</strong>.',
-    gather: '<code>gather</code> sam tworzy zadania: czas to <strong>maksimum</strong>.',
-    tg: '<code>TaskGroup</code> czeka na wszystkie zadania przy wyjściu z bloku: czas to <strong>maksimum</strong>.',
-    block: '<code>gather</code> nie pomoże, gdy korutyna nie oddaje sterowania: <code>time.sleep</code> blokuje jedyny wątek, czas to znów <strong>suma</strong>.'
-  };
-  let timer = null, t = 0, plan = [], total = 0, scale = 1;
-  const build = () => {
-    const mode = $('.mode').value, d = ['A', 'B', 'C'].map(n => +$('.d' + n).value);
-    const sequential = mode === 'seq' || mode === 'block';
-    let s = 0;
-    plan = d.map((x, i) => { const a = sequential ? s : 0; s += x; return { n: 'ABC'[i], a, b: a + x }; });
-    total = Math.max(...plan.map(p => p.b));
-    scale = d.reduce((x, y) => x + y, 0);   // axis = worst case (sum)
-    $('.pycode').innerHTML = FN[mode === 'block' ? 'block' : 'normal'] + CODE[mode](d);
-    $('.verdict').innerHTML = VERD[mode];
-    return mode;
-  };
-  const render = () => {
-    const mode = $('.mode').value, pct = x => (x / scale * 100).toFixed(2) + '%';
-    let h = plan.map(p => {
-      const w = Math.max(0, Math.min(t, p.b) - p.a);
-      return `<div class="glane"><span>${p.n} (${p.b - p.a} s)</span><div class="gtrack">` +
-        (w > 0 ? `<i class="gbar${mode === 'block' ? ' blk' : ''}" style="left:${pct(p.a)};width:${pct(w)}"></i>` : '') + '</div></div>';
-    }).join('');
-    let ax = '';
-    for (let k = 0; k <= scale; k++) ax += `<span style="left:${pct(k)}">${k} s</span>`;
-    h += `<div class="glane gax"><span></span><div class="gtrack gaxis">${ax}</div></div>`;
-    $('.glanes').innerHTML = h;
-    const cur = document.createElement('div'); cur.className = 'gcur';
-    const tr = $('.glanes .gtrack');
-    cur.style.left = `calc(${tr.offsetLeft}px + ${(Math.min(t, total) / scale).toFixed(4)} * ${tr.offsetWidth}px)`;
-    $('.glanes').appendChild(cur);
-    $('.gtotal').innerHTML = t >= total ? `Czas całkowity: <strong>${total} s</strong>` : `t = ${t.toFixed(1)} s`;
-  };
-  const stop = () => { clearInterval(timer); timer = null; };
-  const run = () => {
-    stop(); build(); t = 0; render();
-    timer = setInterval(() => { t = Math.min(total, t + 0.1); render(); if (t >= total) stop(); }, 60);
-  };
-  const reset = () => { stop(); build(); t = total; render(); };
-  root.addEventListener('click', e => { if (e.target.closest('[data-act=run]')) run(); });
-  root.addEventListener('change', reset);
-  reset();
-  return { stop, reset };
-})();
+(function clientJs() {
+  const gauss = () => { let s = 0; for (let i = 0; i < 6; i++) s += Math.random(); return s / 6 * 2 - 1; };
+  const rng = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pct = v => v.toFixed(1).replace('.', ',') + '%';
+  const AIR = [112,118,132,129,121,135,148,148,136,119,104,118,115,126,141,135,125,149,170,170,158,133,114,140,
+    145,150,178,163,172,178,199,199,184,162,146,166,171,180,193,181,183,218,230,242,209,191,172,194,
+    196,196,236,235,229,243,264,272,237,211,180,201,204,188,235,227,234,264,302,293,259,229,203,229,
+    242,233,267,269,270,315,364,347,312,274,237,278,284,277,317,313,318,374,413,405,355,306,271,306,
+    315,301,356,348,355,422,465,467,404,347,305,336,340,318,362,348,363,435,491,505,404,359,310,337,
+    360,342,406,396,420,472,548,559,463,407,362,405,417,391,419,461,472,535,622,606,508,461,390,432];
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const poly = (pts, col, w, extra = '') => `<polyline points="${pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${extra}/>`;
 
-// ---------- heartbeat: blocked event loop (real time) ----------
-const hbSim = (() => {
-  const root = document.getElementById('hbsim'); if (!root) return null;
-  const WIN = 6, tracks = [0, 1, 2, 3].map(i => root.querySelector('.t' + i));
-  let timer = null, t0 = 0, now = 0, nextBeat = 0, beats = [], segs = [], blockedUntil = -1, busyUntil = -1;
-  const verdict = root.querySelector('.verdict');
-  const MSG = {
-    async: '<code>await asyncio.sleep(1)</code>: zadanie 2 czeka, ale oddało sterowanie, więc serce bije dalej.',
-    block: '<code>time.sleep(1)</code>: jedyny wątek śpi, pętla stoi i <strong>serce przestaje bić</strong>. Spóźnione uderzenie nadrabia dopiero po odblokowaniu.',
-    thread: '<code>asyncio.to_thread</code>: sen trwa w osobnym wątku z puli, a pętla i serce działają normalnie.'
-  };
-  const clock = () => performance.now() / 1000 - t0;
-  const tick = () => {
-    now = clock();
-    if (now >= blockedUntil && nextBeat <= now) {   // a beat that fell due during a block fires late
-      const late = now - nextBeat > 0.1;
-      beats.push(now); nextBeat = late ? now + 0.25 : nextBeat + 0.25;
-    }
-    draw();
-  };
-  const x = s => ((s - (now - WIN)) / WIN * 100).toFixed(2) + '%';
-  const draw = () => {
-    const vis = (a, b) => b > now - WIN;
-    tracks[0].innerHTML = beats.filter(b => b > now - WIN).map(b => `<b style="left:${x(b)}">♥</b>`).join('');
-    [1, 2, 3].forEach(k => {
-      tracks[k].innerHTML = segs.filter(s => s.row === k && vis(s.a, s.b)).map(s => {
-        const b = Math.min(s.b, now);
-        return b > s.a ? `<i class="${s.cls}" style="left:${x(s.a)};width:${((b - s.a) / WIN * 100).toFixed(2)}%">${s.label}</i>` : '';
-      }).join('');
+  // ---------- static: AirPassengers with 2x12 centred moving average ----------
+  (() => {
+    const svg = document.getElementById('compsvg'); if (!svg) return;
+    const X = i => 50 + i * (640 / 143), Y = v => 280 - (v - 80) * (260 / 560);
+    const trend = AIR.map((_, i) => i < 6 || i > 137 ? null : (AIR.slice(i - 6, i + 6).reduce((s, v) => s + v, 0) + AIR.slice(i - 5, i + 7).reduce((s, v) => s + v, 0)) / 24);
+    let s = '';
+    [100, 300, 500].forEach(v => { s += `<line x1="50" x2="690" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="44" y="${Y(v) + 5}" text-anchor="end" style="font-size:13px" fill="#999">${v}</text>`; });
+    for (let r = 0; r < 12; r += 2) s += `<text x="${X(r * 12 + 6)}" y="298" text-anchor="middle" style="font-size:13px" fill="#999">${1949 + r}</text>`;
+    s += poly(AIR.map((v, i) => [X(i), Y(v)]), '#1a73d9', 2);
+    s += poly(trend.map((v, i) => [i, v]).filter(p => p[1] !== null).map(([i, v]) => [X(i), Y(v)]), '#e8710a', 4);
+    s += `<text x="60" y="22" style="font-size:15px" fill="#1a73d9">━ pasażerowie</text><text x="200" y="22" style="font-size:15px" fill="#e8710a">━ trend (średnia ruchoma 2×12)</text>`;
+    svg.innerHTML = s;
+  })();
+
+  // ---------- static: four kinds of events ----------
+  (() => {
+    const svg = document.getElementById('detsvg'); if (!svg) return;
+    const r = rng(7), n = 60, W = 270, H = 90;
+    const g = () => { let s = 0; for (let i = 0; i < 6; i++) s += r(); return s / 6 * 2 - 1; };
+    const kinds = [
+      ['punkt zmiany', i => (i < 30 ? 0.3 : 0.65) + g() * 0.12, i => i === 30],
+      ['wartość odstająca', i => i === 38 ? 0.05 : 0.6 + g() * 0.12, i => i === 38],
+      ['trend', i => 0.2 + i / n * 0.55 + g() * 0.12, () => false],
+      ['sezonowość', i => 0.5 + 0.25 * Math.sin(i / 12 * 2 * Math.PI) + g() * 0.08, () => false],
+    ];
+    let s = '';
+    kinds.forEach(([name, f, mark], k) => {
+      const x0 = 10 + k * (W + 23), y0 = 30;
+      s += `<rect x="${x0}" y="${y0}" width="${W}" height="${H + 10}" rx="8" fill="#fafafa" stroke="#ddd"/><text x="${x0 + W / 2}" y="20" text-anchor="middle" font-weight="bold" style="font-size:16px">${name}</text>`;
+      const pts = []; let mx = null;
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(0, Math.min(1, f(i))), px = x0 + 8 + i * (W - 16) / (n - 1), py = y0 + 5 + (1 - v) * H;
+        pts.push([px, py]); if (mark(i)) mx = [px, py];
+      }
+      s += poly(pts, '#1a73d9', 2);
+      if (mx && k === 0) s += `<line x1="${mx[0]}" x2="${mx[0]}" y1="${y0 + 2}" y2="${y0 + H + 8}" stroke="#d93025" stroke-width="3" stroke-dasharray="6 4"/>`;
+      if (mx && k === 1) s += `<circle cx="${mx[0]}" cy="${mx[1]}" r="9" fill="none" stroke="#d93025" stroke-width="3"/>`;
     });
-    const blocked = now < blockedUntil;
-    const last = segs.filter(s => s.row === 3).at(-1);
-    if (!blocked && (!last || last.cls !== 'idle')) segs.push({ row: 3, a: last ? Math.max(last.b, 0) : 0, b: Infinity, cls: 'idle', label: 'działa' });
-    segs = segs.filter(s => s.b > now - WIN - 1);
-  };
-  const start = () => {
-    if (timer) { clearInterval(timer); timer = null; return; }
-    t0 = performance.now() / 1000; now = 0; nextBeat = 0; beats = []; segs = []; blockedUntil = -1; busyUntil = -1;
-    timer = setInterval(tick, 20); tick();
-  };
-  const act = a => {
-    if (!timer) start();
-    if (now < busyUntil) return;
-    {
-      const at = now;
-      busyUntil = at + 1;
-      verdict.innerHTML = MSG[a];
-      if (a === 'async') segs.push({ row: 1, a: at, b: at + 1, cls: 'wait', label: 'await asyncio.sleep(1)' });
-      if (a === 'thread') {
-        segs.push({ row: 1, a: at, b: at + 1, cls: 'wait', label: 'await to_thread(...)' });
-        segs.push({ row: 2, a: at, b: at + 1, cls: 'thr', label: 'time.sleep(1)' });
+    svg.innerHTML = s;
+  })();
+
+  // ---------- decomposition + ACF ----------
+  (() => {
+    const root = document.getElementById('decsim'); if (!root) return;
+    const $ = s => root.querySelector(s);
+    const N = 96, LAGS = 30;
+    let eps;
+    const newNoise = () => { eps = Array.from({ length: N }, () => gauss() * 1.7); };
+    const strip = (vals, y0, h, col, label, lo, hi) => {
+      const X = i => 60 + i * (630 / (N - 1)), Y = v => y0 + h - (v - lo) / (hi - lo || 1) * h;
+      return `<text x="4" y="${y0 + h / 2 + 5}" style="font-size:14px" fill="#666">${label}</text>` +
+        `<line x1="60" x2="690" y1="${y0 + h}" y2="${y0 + h}" stroke="#eee"/>` + poly(vals.map((v, i) => [X(i), Y(v)]), col, 2);
+    };
+    const render = () => {
+      const tr = +$('.dt').value, A = +$('.ds').value, sd = +$('.dn').value, P = +$('.dp').value, mult = $('.dm').checked;
+      const T = [], S = [], R = [], Yv = [];
+      for (let i = 0; i < N; i++) {
+        const t = 100 + tr * i, sea = Math.sin(2 * Math.PI * i / P), e = eps[i] * sd;
+        const sv = mult ? A / 100 * sea * t : A * sea;
+        T.push(t); S.push(sv); R.push(e); Yv.push(t + sv + e);
       }
-      if (a === 'block') {
-        blockedUntil = at + 1;
-        segs.push({ row: 1, a: at, b: at + 1, cls: 'blk', label: 'time.sleep(1)' });
-        const idle = segs.filter(s => s.row === 3).at(-1); if (idle && idle.b === Infinity) idle.b = at;
-        segs.push({ row: 3, a: at, b: at + 1, cls: 'blk', label: 'ZABLOKOWANA' });
+      const lo = Math.min(...Yv, ...T), hi = Math.max(...Yv, ...T);
+      const sAbs = Math.max(1, ...S.map(Math.abs), ...R.map(Math.abs));
+      let s = strip(Yv, 5, 120, '#1a73d9', 'szereg', lo, hi);
+      s += strip(T, 140, 50, '#e8710a', 'trend', lo, hi);
+      s += strip(S, 205, 55, '#53ae12', 'sezon', -sAbs, sAbs);
+      s += strip(R, 270, 55, '#999', 'reszta', -sAbs, sAbs);
+      $('.dplot').innerHTML = s;
+      const m = mean(Yv); let d = 0; Yv.forEach(v => { d += (v - m) ** 2; });
+      const acf = Array.from({ length: LAGS }, (_, j) => { const k = j + 1; let c = 0; for (let i = k; i < N; i++) c += (Yv[i] - m) * (Yv[i - k] - m); return d ? c / d : 0; });
+      const band = 1.96 / Math.sqrt(N);
+      const X = k => 40 + (k - 0.5) * (420 / LAGS), Y = v => 115 - v * 95;
+      let a = `<text x="40" y="16" style="font-size:15px" font-weight="bold">autokorelacja (ACF)</text>`;
+      a += `<rect x="40" y="${Y(band)}" width="420" height="${Y(-band) - Y(band)}" fill="#e8f0fe"/><line x1="40" x2="460" y1="${Y(0)}" y2="${Y(0)}" stroke="#999"/>`;
+      acf.forEach((v, j) => { const k = j + 1; a += `<rect x="${X(k) - 5}" y="${Math.min(Y(v), Y(0))}" width="10" height="${Math.abs(Y(v) - Y(0))}" fill="${Math.abs(v) > band ? (k % P === 0 ? '#53ae12' : '#1a73d9') : '#bbb'}"/>`; });
+      [1, 10, 20, 30].forEach(k => { a += `<text x="${X(k)}" y="228" text-anchor="middle" style="font-size:13px" fill="#999">${k}</text>`; });
+      a += `<text x="460" y="16" text-anchor="end" style="font-size:13px" fill="#999">opóźnienie k →</text>`;
+      $('.aplot').innerHTML = a;
+      const peak = acf[P - 1];
+      let msg;
+      if (tr === 0 && A === 0) msg = 'Sam szum: słupki mieszczą się w niebieskim paśmie istotności. Szereg jest stacjonarny i nieprzewidywalny.';
+      else if (A === 0) msg = 'Sam trend: słupki ACF maleją powoli i długo są wysokie. To znak niestacjonarności; pomaga różnicowanie.';
+      else msg = `Sezon o okresie ${P}: ACF przy opóźnieniu ${P} wynosi ${peak.toFixed(2).replace('.', ',')}${P * 2 <= LAGS ? `, przy ${P * 2}: ${acf[2 * P - 1].toFixed(2).replace('.', ',')}` : ''} (zielone słupki).${tr > 0 ? ' Trend podnosi wszystkie słupki.' : ''}`;
+      $('.dexp').textContent = msg;
+    };
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    root.addEventListener('click', e => { if (e.target.dataset.act === 'noise') { newNoise(); render(); } });
+    newNoise(); render();
+  })();
+
+  // ---------- forecasting AirPassengers ----------
+  (() => {
+    const root = document.getElementById('fcsim'); if (!root) return;
+    const $ = s => root.querySelector(s);
+    const TR = AIR.slice(0, 120), TE = AIR.slice(120), H = 24, M = 12;
+    const models = {
+      naive: () => TE.map(() => TR[TR.length - 1]),
+      snaive: () => TE.map((_, h) => TR[TR.length - M + (h % M)]),
+      ma: () => TE.map(() => mean(TR.slice(-12))),
+      ses: (a) => { let l = TR[0]; for (let i = 1; i < TR.length; i++) l = a * TR[i] + (1 - a) * l; return TE.map(() => l); },
+      holt: (a, b) => {
+        let l = TR[0], t = TR[1] - TR[0];
+        for (let i = 1; i < TR.length; i++) { const l0 = l; l = a * TR[i] + (1 - a) * (l + t); t = b * (l - l0) + (1 - b) * t; }
+        return TE.map((_, h) => l + (h + 1) * t);
+      },
+      hw: (a, b, g) => {
+        let l = mean(TR.slice(0, M)), t = (mean(TR.slice(M, 2 * M)) - l) / M;
+        const s = TR.slice(0, M).map(v => v / l);
+        for (let i = M; i < TR.length; i++) {
+          const sp = s[i - M], l0 = l;
+          l = a * TR[i] / sp + (1 - a) * (l + t); t = b * (l - l0) + (1 - b) * t; s.push(g * TR[i] / l + (1 - g) * sp);
+        }
+        return TE.map((_, h) => (l + (h + 1) * t) * s[TR.length - M + (h % M)]);
+      },
+    };
+    const uses = { naive: '', snaive: '', ma: '', ses: 'a', holt: 'ab', hw: 'abg' };
+    const desc = {
+      naive: 'Każdy przyszły miesiąc = grudzień 1958.',
+      snaive: 'Każdy przyszły miesiąc = ten sam miesiąc z 1958 r. Zna sezon, nie zna trendu.',
+      ma: 'Średnia z ostatnich 12 miesięcy: płaska linia, gubi i sezon, i trend.',
+      ses: 'Wygładzanie wykładnicze: płaska prognoza na poziomie ostatniego wygładzonego punktu.',
+      holt: 'Holt: poziom + trend, prognoza to prosta. Brak sezonu.',
+      hw: 'Holt-Winters: poziom, trend i mnożnik sezonowy dla każdego miesiąca.',
+    };
+    const X = i => 50 + i * (1110 / 143), Y = v => 300 - (v - 80) * (285 / 580);
+    const render = () => {
+      const m = $('.fm').value, a = +$('.fa').value, b = +$('.fb2').value, g = +$('.fg').value;
+      [['.fa', 'a', '.fav', a], ['.fb2', 'b', '.fbv', b], ['.fg', 'g', '.fgv', g]].forEach(([sel, k, out, v]) => {
+        const on = uses[m].includes(k); $(sel).disabled = !on; $(sel).parentNode.style.opacity = on ? 1 : .35; $(out).textContent = v.toFixed(2).replace('.', ',');
+      });
+      const f = models[m](a, b, g);
+      const mae = f.reduce((s, v, i) => s + Math.abs(TE[i] - v), 0) / H;
+      const mape = f.reduce((s, v, i) => s + Math.abs(TE[i] - v) / TE[i], 0) / H * 100;
+      let s = '';
+      [100, 300, 500].forEach(v => { s += `<line x1="50" x2="1160" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="44" y="${Y(v) + 5}" text-anchor="end" style="font-size:14px" fill="#999">${v}</text>`; });
+      for (let r = 0; r < 12; r++) s += `<text x="${X(r * 12 + 6)}" y="318" text-anchor="middle" style="font-size:13px" fill="#999">${1949 + r}</text>`;
+      s += `<rect x="${X(119.5)}" y="5" width="${X(143) - X(119.5)}" height="295" fill="#fff4e5" opacity=".6"/>`;
+      s += poly(TR.map((v, i) => [X(i), Y(v)]), '#1a73d9', 2.5);
+      s += poly(TE.map((v, i) => [X(120 + i), Y(v)]), '#333', 2.5, 'stroke-dasharray="7 5"');
+      s += poly([[X(119), Y(TR[119])], ...f.map((v, i) => [X(120 + i), Y(v)])], '#e8710a', 4);
+      s += `<text x="60" y="24" style="font-size:16px" fill="#1a73d9">━ trening 1949–1958</text><text x="250" y="24" style="font-size:16px" fill="#333">╍ prawda 1959–60</text><text x="420" y="24" style="font-size:16px" fill="#e8710a">━ prognoza</text>`;
+      $('.fplot').innerHTML = s;
+      const beat = mape < 15.5;
+      $('.fstat').innerHTML = `${desc[m]} &nbsp; MAE = <b>${mae.toFixed(1).replace('.', ',')}</b>, MAPE = <b style="color:${beat ? 'var(--green)' : 'var(--red)'}">${pct(mape)}</b> ${m === 'snaive' ? '(poprzeczka)' : beat ? '✓ lepiej niż sezonowa naiwna (15,5%)' : '✗ gorzej niż sezonowa naiwna (15,5%)'}`;
+    };
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    render();
+  })();
+
+  // ---------- CUSUM (Page, two-sided, reference level re-estimated after an alarm) ----------
+  const cusumSim = (() => {
+    const root = document.getElementById('cusumsim'); if (!root) return null;
+    const $ = s => root.querySelector(s);
+    const svg = $('.cplot'), SHOW = 200;
+    let t, level, mu0, sp, sm, hist, alarms, changes, log, timer = null, spike, recent;
+    const Xp = i => 10 + (i - Math.max(0, t - SHOW)) * (980 / SHOW);
+    const Yv = v => 78 - Math.max(-5, Math.min(5, v)) * 12;
+    const render = () => {
+      const h = +$('.ch').value, from = Math.max(0, t - SHOW);
+      const Ys = v => 290 - Math.min(v, h * 2) * (120 / (h * 2));
+      let s = `<rect x="0" y="0" width="1000" height="140" fill="#fff"/><text x="12" y="16" style="font-size:14px" fill="#666">pomiary</text>`;
+      s += `<text x="12" y="166" style="font-size:14px" fill="#666">S⁺ (zielona), S⁻ (niebieska), próg h</text><text x="988" y="16" text-anchor="end" style="font-size:14px"><tspan fill="#e8710a">┃ alarm: wzrost</tspan>   <tspan fill="#9334e6">┃ alarm: spadek</tspan></text>`;
+      s += `<line x1="0" x2="1000" y1="${Ys(h)}" y2="${Ys(h)}" stroke="#d93025" stroke-dasharray="8 6" stroke-width="2"/><line x1="0" x2="1000" y1="290" y2="290" stroke="#ccc"/>`;
+      const vis = hist.filter(p => p.i >= from);
+      s += poly(vis.map(p => [Xp(p.i), Yv(p.v)]), '#1a73d9', 1.5, 'opacity=".75"');
+      s += poly(vis.map(p => [Xp(p.i), Yv(p.mu)]), '#e8710a', 3, 'stroke-dasharray="8 6"');
+      s += poly(vis.map(p => [Xp(p.i), Ys(p.sp)]), '#53ae12', 2.5);
+      s += poly(vis.map(p => [Xp(p.i), Ys(p.sm)]), '#1a73d9', 2.5);
+      alarms.filter(a => a.i >= from).forEach(a => { s += `<line x1="${Xp(a.i)}" x2="${Xp(a.i)}" y1="0" y2="290" stroke="${a.up ? '#e8710a' : '#9334e6'}" stroke-width="3"/><text x="${Xp(a.i) + 5}" y="${a.up ? 36 : 128}" style="font-size:18px" fill="${a.up ? '#e8710a' : '#9334e6'}">${a.up ? '▲' : '▼'}</text>`; });
+      svg.innerHTML = s;
+      $('.cstat').innerHTML = `punkt <b>${t}</b> | μ₀ = <b>${mu0.toFixed(2).replace('.', ',')}</b> | S⁺ = <b>${sp.toFixed(1).replace('.', ',')}</b> | S⁻ = <b>${sm.toFixed(1).replace('.', ',')}</b> | alarmy <b>${alarms.length}</b>`;
+      const c = $('.console'); c.textContent = log.length ? log.slice(-12).join('\n') : '# kliknij Start, potem zmień poziom'; c.scrollTop = c.scrollHeight;
+    };
+    const tick = () => {
+      const k = +$('.ck').value, h = +$('.ch').value;
+      let v = level + gauss() * 1.7;
+      if (spike) { v += 4; spike = false; }
+      t++; recent.push(v); if (recent.length > 15) recent.shift();
+      sp = Math.max(0, sp + v - mu0 - k); sm = Math.max(0, sm + mu0 - v - k);
+      hist.push({ i: t, v, mu: level, sp, sm }); if (hist.length > SHOW + 5) hist.shift();
+      if (sp > h || sm > h) {
+        const up = sp > h;
+        alarms.push({ i: t, up });
+        const last = changes.filter(c => c.t <= t).pop();
+        const dir = up ? '▲ wzrost' : '▼ spadek';
+        log.push(last && t - last.t < 80 ? `punkt ${t}: ALARM (${dir}), ${t - last.t} punktów po zmianie` : `punkt ${t}: ALARM (${dir}) bez prawdziwej zmiany: fałszywy alarm`);
+        mu0 = mean(recent); sp = 0; sm = 0;
       }
-    }
-  };
-  root.addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b) return;
-    if (b.dataset.act === 'start') start(); else act(b.dataset.act);
+      render();
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const shift = d => { level += d; changes.push({ t }); log.push(`punkt ${t}: prawdziwy poziom zmienia się na ${level.toFixed(1).replace('.', ',')}`); render(); };
+    const reset = () => { stop(); t = 0; level = 0; mu0 = 0; sp = 0; sm = 0; hist = []; alarms = []; changes = []; log = []; spike = false; recent = []; render(); };
+    root.addEventListener('click', e => {
+      const act = e.target.dataset.act;
+      if (act === 'play') { if (timer) stop(); else timer = setInterval(tick, 90); }
+      if (act === 'up') shift(1);
+      if (act === 'down') shift(-1);
+      if (act === 'spike') { spike = true; log.push(`punkt ${t + 1}: pojedynczy skok o +4`); }
+      if (act === 'reset') reset();
+    });
+    reset();
+    return { stop };
+  })();
+
+  Reveal.on('slidechanged', e => {
+    [cusumSim].forEach(s => s && s.stop());
+    e.currentSlide.querySelectorAll('pre.console').forEach(c => { c.scrollTop = c.scrollHeight; });
   });
-  return { stop: () => { if (timer) { clearInterval(timer); timer = null; } } };
 })();
-
-Reveal.on('slidechanged', e => {
-  if (gSim) gSim.stop();
-  if (hbSim) hbSim.stop();
-  if (gSim && e.currentSlide.querySelector('#gsim')) gSim.reset();
-});
-Reveal.on('ready', () => { if (gSim) gSim.reset(); });
-
 </script>
 </body>
 </html>

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PRS08a - Darts</title>
+    <link rel="stylesheet" href="style.css" type="text/css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.8.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.8.0/styles/monokai_sublime.min.css">
+    <script>hljs.initHighlightingOnLoad();</script>
+	<link href='https://fonts.googleapis.com/css?family=Roboto+Slab:400,700&subset=latin,cyrillic-ext,cyrillic,latin-ext,greek-ext,greek,vietnamese' rel='stylesheet' type='text/css'>
+    <style>
+      section.zadanie { border-left: 4px solid #53ae12; padding-left: 1em; margin: 2em 0; }
+      :not(pre) > code { background-color: #eef2f5; color: #b5225b; padding: 1px 4px; border-radius: 3px; }
+      details { margin: .8em 0; padding: .4em .8em; background: #f4f8f0; border-radius: 4px; }
+      details summary { cursor: pointer; font-weight: bold; }
+      table { border-collapse: collapse; margin: .8em 0; }
+      th, td { padding: .3em .7em; text-align: left; }
+    </style>
+</head>
+<body>
+<section id="laboratoria-8a">
+<h2>Laboratoria 8a - Szeregi czasowe w bibliotece Darts: krok po kroku</h2>
+<p>Na wykładzie poznaliśmy <strong>szeregi czasowe</strong> i bibliotekę <strong>Darts</strong>.
+Na tych zajęciach przejdziemy przez nią krok po kroku: od szeregu z sześciu liczb, przez pierwszą
+prognozę i jej ocenę, po model regresyjny, wykrywanie awarii czujnika i prognozę w potoku Streamz.</p>
+<p>Każde zadanie zaczyna się od bardzo małego przykładu, który da się policzyć <strong>w pamięci</strong>.
+Zanim uruchomisz kod, zapisz, jaki wynik się spodziewasz. Dopiero potem sprawdź.</p>
+</section>
+<section id="s1">
+<h2>Przygotowanie</h2>
+
+<p>Zainstaluj lżejszą wersję Darts (bez sieci neuronowych) i biblioteki pomocnicze:</p>
+<pre class="code python literal-block"><code class="python">pip install u8darts streamz matplotlib</code></pre>
+<pre class="code python literal-block"><code class="python">import darts
+print(darts.__version__)   # wyniki w tej instrukcji: 0.41</code></pre>
+<p>Przy imporcie Darts może wypisać ostrzeżenia, że brakuje PyTorch, XGBoost lub StatsForecast.
+Na tych zajęciach nie są potrzebne, możesz je zignorować. Zadania najwygodniej wykonywać w notatniku
+Jupyter: każdy punkt zadania w osobnej komórce.</p>
+
+</section>
+<section id="s2">
+<h2>Przypomnienie: API Darts</h2>
+
+<table>
+<tr><th>kod</th><th>do czego</th></tr>
+<tr><td><code>TimeSeries.from_values([...])</code></td><td>szereg z listy liczb (indeks 0, 1, 2, …)</td></tr>
+<tr><td><code>TimeSeries.from_dataframe(df, time_col, value_cols)</code></td><td>szereg z tabeli pandas z datami</td></tr>
+<tr><td><code>model.fit(series)</code></td><td>uczenie na <strong>całej historii</strong></td></tr>
+<tr><td><code>model.predict(n)</code></td><td>prognoza <code>n</code> kroków po końcu historii (wynik to też <code>TimeSeries</code>)</td></tr>
+<tr><td><code>mae(prawda, prognoza)</code>, <code>mape(...)</code></td><td>błąd prognozy (najpierw prawda!)</td></tr>
+<tr><td><code>model.historical_forecasts(...)</code>, <code>model.backtest(...)</code></td><td>ocena na wielu oknach z przeszłości</td></tr>
+</table>
+<p>Schemat, który powtarza się w każdym zadaniu:</p>
+<pre class="code python literal-block"><code class="python">train, test = series.split_before(...)   # 1. przeszłość / przyszłość
+model.fit(train)                          # 2. ucz na przeszłości
+pred = model.predict(n=len(test))         # 3. prognozuj przyszłość
+print(mae(test, pred))                    # 4. porównaj z prawdą</code></pre>
+
+</section>
+<section id="zadanie-1" class="zadanie">
+<h3>Zadanie 1. Pierwszy szereg: TimeSeries z listy</h3>
+
+<p><strong>a)</strong> Utwórz szereg i wypisz jego podstawowe własności:</p>
+<pre class="code python literal-block"><code class="python">from darts import TimeSeries
+
+s = TimeSeries.from_values([3, 5, 4, 6, 5, 7])
+print(len(s), s.n_components)
+print(s.values().ravel())
+print(s.time_index)</code></pre>
+<pre class="literal-block">6 1
+[3. 5. 4. 6. 5. 7.]
+RangeIndex(start=0, stop=6, step=1)</pre>
+<p>Szereg bez dat ma indeks 0, 1, 2, … Jedna wartość w każdej chwili, więc <code>n_components = 1</code>.</p>
+<p><strong>b)</strong> <strong>Najpierw zgadnij</strong>, potem uruchom. Co wypiszą poniższe linijki?</p>
+<pre class="code python literal-block"><code class="python">print(s[-2:].values().ravel())     # ?
+print(s[1:4].values().ravel())     # ?
+print(s.diff().values().ravel())   # ?
+print((s * 2).values().ravel())    # ?</code></pre>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">[5. 7.]
+[5. 4. 6.]
+[ 2. -1.  2. -1.  2.]
+[ 6. 10.  8. 12. 10. 14.]</pre>
+<p><code>diff()</code> liczy przyrosty <code>s[i] - s[i-1]</code>, więc szereg skraca się o 1. Przyrosty
+2, −1, 2, −1, 2 pokazują, że szereg ma trend w górę (+0,5 na krok) i rytm o okresie 2.</p>
+</details>
+<p><strong>c)</strong> Narysuj szereg: <code>s.plot()</code>. Czy widzisz trend i rytm z punktu b)?</p>
+
+</section>
+<section id="zadanie-2" class="zadanie">
+<h3>Zadanie 2. Szereg z datami i brakujące dni</h3>
+
+<p>Czujnik temperatury na balkonie wysyła jeden pomiar dziennie, ale 3 grudnia się zawiesił.</p>
+<pre class="code python literal-block"><code class="python">import pandas as pd
+from darts import TimeSeries
+
+df = pd.DataFrame({
+    'data': pd.to_datetime(['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05']),
+    'temp': [2.0, 3.0, 1.0, 0.0]})
+
+s = TimeSeries.from_dataframe(df, time_col='data', value_cols='temp')</code></pre>
+<p><strong>a)</strong> Uruchom kod. Jaki błąd dostajesz i dlaczego? (Darts nie wie, czy dane są dzienne.)</p>
+<p><strong>b)</strong> Popraw konstruktor: dodaj <code>fill_missing_dates=True, freq='D'</code>. Ile punktów ma teraz
+szereg i jaka wartość jest 3 grudnia?</p>
+<p><strong>c)</strong> Uzupełnij brak funkcją <code>fill_missing_values</code> i porównaj z wynikiem, który
+wpisałbyś „na oko”:</p>
+<pre class="code python literal-block"><code class="python">from darts.utils.missing_values import fill_missing_values
+print(fill_missing_values(s).values().ravel())</code></pre>
+<details><summary>Odpowiedź</summary>
+<p>Bez <code>freq</code> dostajemy <code>ValueError</code>: z dziurą w datach nie da się odgadnąć
+częstotliwości. Po poprawce szereg ma 5 punktów, 3 grudnia jest <code>nan</code>. Domyślne uzupełnianie
+to interpolacja liniowa: <code>[2. 3. 2. 1. 0.]</code>.</p>
+</details>
+<p><strong>d)</strong> Zamień szereg z powrotem na tabelę: <code>s.to_dataframe()</code>.</p>
+
+</section>
+<section id="zadanie-3" class="zadanie">
+<h3>Zadanie 3. Pierwsza prognoza: modele naiwne</h3>
+
+<p>Modele naiwne to „poprzeczka”: każdy mądrzejszy model musi być od nich lepszy.</p>
+<table>
+<tr><th>model</th><th>reguła</th></tr>
+<tr><td><code>NaiveMean()</code></td><td>zawsze średnia z historii</td></tr>
+<tr><td><code>NaiveDrift()</code></td><td>prosta przez <strong>pierwszy i ostatni</strong> punkt, przedłużona w przyszłość</td></tr>
+<tr><td><code>NaiveSeasonal(K=1)</code></td><td>„jutro jak dziś” (powtarza ostatnią wartość)</td></tr>
+<tr><td><code>NaiveSeasonal(K=k)</code></td><td>powtarza ostatnie <code>k</code> wartości w kółko</td></tr>
+</table>
+<p><strong>a)</strong> Dla szeregu <code>[1, 2, 3, 4, 5, 6]</code> wypełnij tabelę <strong>bez komputera</strong>,
+a potem sprawdź kodem.</p>
+<table>
+<tr><th>model</th><th>predict(n=4)</th></tr>
+<tr><td><code>NaiveMean()</code></td><td></td></tr>
+<tr><td><code>NaiveDrift()</code></td><td></td></tr>
+<tr><td><code>NaiveSeasonal(K=1)</code></td><td></td></tr>
+<tr><td><code>NaiveSeasonal(K=3)</code></td><td></td></tr>
+</table>
+<pre class="code python literal-block"><code class="python">from darts import TimeSeries
+from darts.models import NaiveMean, NaiveDrift, NaiveSeasonal
+
+s = TimeSeries.from_values([1, 2, 3, 4, 5, 6])
+for model in [NaiveMean(), NaiveDrift(), NaiveSeasonal(K=1), NaiveSeasonal(K=3)]:
+    model.fit(s)
+    print(model, model.predict(n=4).values().ravel())</code></pre>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">NaiveMean           [3.5 3.5 3.5 3.5]
+NaiveDrift          [ 7.  8.  9. 10.]
+NaiveSeasonal(K=1)  [6. 6. 6. 6.]
+NaiveSeasonal(K=3)  [4. 5. 6. 4.]</pre>
+</details>
+<p><strong>b)</strong> Powtórz to samo dla szeregu z rytmem <code>[10, 20, 30, 10, 20, 30, 10]</code>.
+Który model trafia idealnie? Dlaczego <code>NaiveDrift</code> daje płaską prognozę 10, mimo że szereg
+„chodzi” w górę i w dół?</p>
+<details><summary>Odpowiedź</summary>
+<p>Idealnie trafia <code>NaiveSeasonal(K=3)</code>: <code>[20. 30. 10. 20.]</code>. <code>NaiveDrift</code>
+patrzy tylko na pierwszy (10) i ostatni (10) punkt: nachylenie 0, więc prognoza to stałe 10.
+<code>NaiveMean</code> daje ok. 18,57.</p>
+</details>
+
+</section>
+<section id="zadanie-4" class="zadanie">
+<h3>Zadanie 4. Podział train/test i miary błędu</h3>
+
+<p><strong>a)</strong> Rozgrzewka z kartką. Prawda: <code>[10, 15, 20]</code>, prognoza: <code>[12, 13, 18]</code>.
+Policz ręcznie:</p>
+<ul>
+<li>MAE = średnia z |prawda − prognoza|,</li>
+<li>MAPE = średnia z |prawda − prognoza| / |prawda| · 100%.</li>
+</ul>
+<p>Sprawdź wynik funkcjami <code>darts.metrics.mae</code> i <code>mape</code>.</p>
+<details><summary>Odpowiedź</summary>
+<p>Błędy bezwzględne: 2, 2, 2, więc MAE = 2. MAPE = (2/10 + 2/15 + 2/20) / 3 · 100% ≈ 14,4%.
+Ten sam błąd 2 „waży” więcej przy małej wartości prawdziwej.</p>
+</details>
+<p><strong>b)</strong> Sklep sprzedaje codziennie, w niedzielę najmniej. Mamy 3 tygodnie danych:</p>
+<pre class="code python literal-block"><code class="python">from darts import TimeSeries
+from darts.metrics import mae, mape
+
+y = [10, 12, 15, 14, 13, 18, 9,
+     11, 13, 16, 15, 14, 19, 10,
+     12, 14, 17, 16, 15, 20, 11]
+s = TimeSeries.from_values(y)
+train, test = s[:14], s[14:]      # 2 tygodnie nauki, 1 tydzień testu</code></pre>
+<p>Naucz na <code>train</code> cztery modele naiwne z zadania 3 (<code>NaiveSeasonal</code> z
+<code>K=1</code> i <code>K=7</code>), prognozuj <code>n=len(test)</code> i uzupełnij tabelę:</p>
+<table>
+<tr><th>model</th><th>MAE</th><th>MAPE</th></tr>
+<tr><td><code>NaiveMean()</code></td><td></td><td></td></tr>
+<tr><td><code>NaiveDrift()</code></td><td></td><td></td></tr>
+<tr><td><code>NaiveSeasonal(K=1)</code></td><td></td><td></td></tr>
+<tr><td><code>NaiveSeasonal(K=7)</code></td><td></td><td></td></tr>
+</table>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">NaiveMean            MAE = 2.64   MAPE = 16.8%
+NaiveDrift           MAE = 5.00   MAPE = 30.9%
+NaiveSeasonal(K=1)   MAE = 5.00   MAPE = 30.9%
+NaiveSeasonal(K=7)   MAE = 1.00   MAPE =  6.9%</pre>
+<p>Ostatni punkt treningu to niedziela (10), więc „jutro jak dziś” i <code>NaiveDrift</code> (pierwszy
+i ostatni punkt to 10) przewidują cały tydzień jak niedzielę. Model tygodniowy kopiuje poprzedni
+tydzień i myli się tylko o trend (+1 na tydzień).</p>
+</details>
+<p><strong>c)</strong> Dlaczego nie wolno podzielić szeregu losowo (np. <code>train_test_split</code> ze
+scikit-learn)? Odpowiedz jednym zdaniem.</p>
+
+</section>
+<section id="zadanie-5" class="zadanie">
+<h3>Zadanie 5. Prawdziwe dane: AirPassengers</h3>
+
+<p>Zbiór AirPassengers to miesięczna liczba pasażerów linii lotniczych w latach 1949–1960:
+144 punkty, trend w górę i sezon roczny.</p>
+<pre class="code python literal-block"><code class="python">import pandas as pd
+from darts.datasets import AirPassengersDataset
+
+series = AirPassengersDataset().load()
+print(len(series), series.start_time(), series.end_time(), series.freq_str)
+series.plot()
+
+train, test = series.split_before(pd.Timestamp('1959-01-01'))
+print(len(train), len(test))</code></pre>
+<pre class="literal-block">144 1949-01-01 00:00:00 1960-12-01 00:00:00 MS
+120 24</pre>
+<p><strong>a)</strong> Sprawdź, jaki okres sezonowości wykrywa Darts:</p>
+<pre class="code python literal-block"><code class="python">from darts.utils.statistics import check_seasonality
+
+for m in range(2, 25):
+    jest, okres = check_seasonality(series, m=m)
+    if jest:
+        print('sezonowość o okresie', okres)</code></pre>
+<p><strong>b)</strong> Porównaj modele i uzupełnij tabelę (MAPE na 24 miesiącach testu):</p>
+<pre class="code python literal-block"><code class="python">from darts.metrics import mape
+from darts.models import (ExponentialSmoothing, LinearRegressionModel,
+                          NaiveDrift, NaiveMean, NaiveSeasonal)
+from darts.utils.utils import SeasonalityMode
+
+modele = {
+    'NaiveMean': NaiveMean(),
+    'NaiveDrift': NaiveDrift(),
+    'NaiveSeasonal(12)': NaiveSeasonal(K=12),
+    'Holt-Winters add': ExponentialSmoothing(seasonal=SeasonalityMode.ADDITIVE, seasonal_periods=12),
+    'Holt-Winters mul': ExponentialSmoothing(seasonal=SeasonalityMode.MULTIPLICATIVE, seasonal_periods=12),
+}
+for nazwa, model in modele.items():
+    ...   # fit na train, predict 24 kroki, wypisz MAPE</code></pre>
+<table>
+<tr><th>model</th><th>MAPE</th></tr>
+<tr><td><code>NaiveMean</code></td><td></td></tr>
+<tr><td><code>NaiveDrift</code></td><td></td></tr>
+<tr><td><code>NaiveSeasonal(12)</code></td><td>15,5% (jak na wykładzie)</td></tr>
+<tr><td>Holt-Winters, sezon addytywny</td><td></td></tr>
+<tr><td>Holt-Winters, sezon multiplikatywny</td><td></td></tr>
+</table>
+<details><summary>Odpowiedź (Darts 0.41)</summary>
+<pre class="literal-block">NaiveMean           MAPE = 44.2%
+NaiveDrift          MAPE = 18.4%
+NaiveSeasonal(12)   MAPE = 15.5%
+Holt-Winters add    MAPE =  6.6%
+Holt-Winters mul    MAPE =  6.4%</pre>
+<p>Holt-Winters dobiera parametry przez statsmodels, więc w innej wersji wynik może się różnić
+o kilka dziesiątych procenta.</p>
+</details>
+<p><strong>c)</strong> Narysuj na jednym wykresie <code>test</code>, prognozę <code>NaiveSeasonal(12)</code>
+i najlepszego Holt-Wintersa (<code>pred.plot(label='...')</code>). Czym różnią się prognozy? Który
+model „wie” o trendzie?</p>
+
+</section>
+<section id="zadanie-6" class="zadanie">
+<h3>Zadanie 6. Backtesting: ocena na wielu oknach</h3>
+
+<p>Jeden podział train/test to jedna próba. Backtesting udaje, że stoimy w kolejnych chwilach
+przeszłości i za każdym razem prognozujemy krok naprzód.</p>
+<p><strong>a)</strong> Szereg <code>[2, 4, 3, 5, 4, 6, 5, 7, 6, 8]</code>, model <code>NaiveSeasonal(K=2)</code>,
+horyzont 1. Uzupełnij ręcznie tabelę:</p>
+<table>
+<tr><th>widzimy indeksy</th><th>prognoza na następny</th><th>prawda</th><th>|błąd|</th></tr>
+<tr><td>0..3 → [2,4,3,5]</td><td>3</td><td>4</td><td>1</td></tr>
+<tr><td>0..4</td><td></td><td></td><td></td></tr>
+<tr><td>0..5</td><td></td><td></td><td></td></tr>
+<tr><td>…</td><td></td><td></td><td></td></tr>
+<tr><td>0..8</td><td></td><td></td><td></td></tr>
+</table>
+<p><strong>b)</strong> Sprawdź tabelę kodem:</p>
+<pre class="code python literal-block"><code class="python">from darts import TimeSeries
+from darts.metrics import mae
+from darts.models import NaiveSeasonal
+
+s = TimeSeries.from_values([2, 4, 3, 5, 4, 6, 5, 7, 6, 8])
+model = NaiveSeasonal(K=2)
+hist = model.historical_forecasts(s, start=4, forecast_horizon=1, retrain=True)
+print(hist.values().ravel())
+print(mae(s, hist))
+print(model.backtest(s, start=4, forecast_horizon=1, metric=mae))</code></pre>
+<pre class="literal-block">[3. 5. 4. 6. 5. 7.]
+1.0
+1.0</pre>
+<p><code>start=4</code> to pierwszy indeks, który prognozujemy. Zamiast liczby całkowitej można podać
+ułamek (<code>start=0.4</code>, czyli 40% szeregu) albo datę.</p>
+<p><strong>c)</strong> Policz <code>backtest</code> na tym samym szeregu dla <code>NaiveMean()</code> i
+<code>NaiveDrift()</code>. Który model wygrywa i dlaczego?</p>
+<details><summary>Odpowiedź</summary>
+<p>MAE: <code>NaiveSeasonal(K=2)</code> 1,00, <code>NaiveDrift</code> ok. 1,64,
+<code>NaiveMean</code> ok. 1,94. Szereg ma rytm o okresie 2, który łapie tylko model sezonowy.</p>
+</details>
+<p><strong>d)</strong> Na AirPassengers policz backtest od 1957 r. z horyzontem 3 miesięcy i co 3 miesiące
+(<code>start=pd.Timestamp('1957-01-01'), forecast_horizon=3, stride=3, metric=mape</code>) dla
+<code>NaiveSeasonal(K=12)</code> i Holt-Wintersa multiplikatywnego. Czy kolejność modeli jest taka
+sama jak w zadaniu 5?</p>
+<details><summary>Podpowiedź</summary>
+<p>Przy <code>retrain=True</code> (domyślnie) model uczy się od nowa w każdym oknie, więc Holt-Winters
+może liczyć się kilka sekund. Spodziewaj się ok. 8,7% dla modelu naiwnego i ok. 2,8% dla Holt-Wintersa.
+Prognoza na 3 miesiące jest łatwiejsza niż na 24.</p>
+</details>
+
+</section>
+<section id="zadanie-7" class="zadanie">
+<h3>Zadanie 7. Opóźnienia (lags) i model regresyjny</h3>
+
+<p>Modele ML w Darts zamieniają szereg w tabelę: „co było 1, 2, … kroków temu” → „co jest teraz”.</p>
+<p><strong>a)</strong> Zbuduj taką tabelę ręcznie w pandas:</p>
+<pre class="code python literal-block"><code class="python">import pandas as pd
+
+df = pd.DataFrame({'y': [10, 12, 15, 14, 13, 18]})
+df['lag1'] = df['y'].shift(1)
+df['lag2'] = df['y'].shift(2)
+print(df)</code></pre>
+<p>Ile wierszy nadaje się do nauki przy <code>lags=2</code>? (Wiersze z <code>NaN</code> odpadają.)</p>
+<p><strong>b)</strong> Szereg liniowy. <strong>Zgadnij</strong> prognozę na 3 kroki i współczynniki modelu:</p>
+<pre class="code python literal-block"><code class="python">from darts import TimeSeries
+from darts.models import LinearRegressionModel
+
+s = TimeSeries.from_values([1, 3, 5, 7, 9, 11, 13, 15])
+model = LinearRegressionModel(lags=1)
+model.fit(s)
+print(model.predict(n=3).values().ravel())
+print(model.model.coef_, model.model.intercept_)   # regresja ze scikit-learn w środku</code></pre>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">[17. 19. 21.]
+[1.] 2.0</pre>
+<p>Model nauczył się reguły <code>y(t) = 1 · y(t−1) + 2</code>. Prognoza na kolejne kroki powstaje
+rekurencyjnie: 15 → 17 → 19 → 21.</p>
+</details>
+<p><strong>c)</strong> Szereg z cyklem 3: <code>[1, 2, 3] * 4</code>. Naucz <code>LinearRegressionModel</code> z
+<code>lags=1</code>, <code>2</code> i <code>3</code> i prognozuj 6 kroków. Przy jakiej liczbie opóźnień
+model odtwarza cykl? Dlaczego jedno opóźnienie nie wystarcza?</p>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">lags=1  [1.63 2.21 1.97 2.07 2.02 2.04]
+lags=2  [1. 2. 3. 1. 2. 3.]
+lags=3  [1. 2. 3. 1. 2. 3.]</pre>
+<p>Z samej poprzedniej wartości nie da się wyznaczyć następnej prostą liniową: po 3 raz jest 1, a po
+1 jest 2, i jedna prosta nie przejdzie przez wszystkie te punkty. Model uśrednia i prognoza dąży do 2.
+Dwie poprzednie wartości jednoznacznie określają miejsce w cyklu.</p>
+</details>
+<p><strong>d)</strong> AirPassengers: naucz <code>LinearRegressionModel(lags=12, output_chunk_length=12)</code>
+na <code>train</code>, prognozuj 24 miesiące i dopisz wynik do tabeli z zadania 5. Wynik w Darts 0.41:
+MAPE ok. 5,8%. Dlaczego <code>lags=12</code> to dobry wybór dla danych miesięcznych?</p>
+
+</section>
+<section id="zadanie-8" class="zadanie">
+<h3>Zadanie 8. Kowariaty: plan podlewania</h3>
+
+<p>Wilgotność gleby w szklarni rośnie w dni podlewania (poniedziałek i czwartek). Plan podlewania znamy
+z góry, więc to <strong>kowariata przyszła</strong> (<code>future_covariates</code>).</p>
+<pre class="code python literal-block"><code class="python">import numpy as np
+import pandas as pd
+from darts import TimeSeries
+from darts.models import LinearRegressionModel
+
+def plan(start, dni):
+    daty = pd.date_range(start, periods=dni, freq='D')
+    return TimeSeries.from_times_and_values(
+        daty, [1 if d.weekday() in (0, 3) else 0 for d in daty])   # pon. i czw.
+
+rng = np.random.default_rng(0)
+podlewanie = plan('2026-11-01', 35)                 # plan na 5 tygodni
+wilg = 50 + 20 * podlewanie[:28].values().ravel() + rng.normal(0, 1, 28)
+target = TimeSeries.from_times_and_values(podlewanie[:28].time_index, wilg)   # 4 tygodnie pomiarów</code></pre>
+<p><strong>a)</strong> Naucz model <strong>bez</strong> kowariat: <code>LinearRegressionModel(lags=1)</code> i
+prognozuj 7 dni.</p>
+<p><strong>b)</strong> Naucz model <strong>z</strong> kowariatą:</p>
+<pre class="code python literal-block"><code class="python">model = LinearRegressionModel(lags=1, lags_future_covariates=[0])   # [0] = plan na ten sam dzień
+model.fit(target, future_covariates=podlewanie)
+pred = model.predict(n=7, future_covariates=podlewanie)</code></pre>
+<p>Porównaj obie prognozy z planem na ostatni tydzień (<code>podlewanie[-7:]</code>). Która prognoza
+ma skoki w dobre dni?</p>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">bez kowariat  [58.6 54.6 56.3 55.6 55.9 55.8 55.8]
+z kowariatą   [50.1 69.7 49.7 50.1 69.7 49.7 50.1]
+plan          [0 1 0 0 1 0 0]   (nd, pn, wt, śr, czw, pt, sb)</pre>
+<p>Bez planu model nie wie, kiedy będzie podlewanie, i prognoza wygasza się do średniej. Z planem
+trafia w poniedziałek i czwartek. Plan musi sięgać <strong>do końca horyzontu prognozy</strong>, dlatego
+ma 35 dni, a pomiarów jest 28.</p>
+</details>
+<p><strong>c)</strong> Gdyby zamiast planu podlewania mieć <strong>zmierzoną</strong> temperaturę powietrza
+(znaną tylko do dziś), jakiego rodzaju byłaby to kowariata?</p>
+
+</section>
+<section id="zadanie-9" class="zadanie">
+<h3>Zadanie 9. Awarie czujnika: reszty i próg 3 sigm</h3>
+
+<p>Czujnik temperatury co godzinę przez 2 tygodnie. Temperatura ma rytm dobowy, a trzy pomiary są
+awariami (skok o +6 °C).</p>
+<pre class="code python literal-block"><code class="python">import math
+import random
+import pandas as pd
+from darts import TimeSeries
+
+def czujnik(dni=14, seed=7):
+    rng = random.Random(seed)
+    czas = pd.date_range('2026-11-01', periods=dni * 24, freq='h')
+    temp, awarie = [], []
+    for i, t in enumerate(czas):
+        v = 20 + 4 * math.sin(2 * math.pi * (t.hour - 9) / 24) + rng.gauss(0, 0.3)
+        if i in (200, 250, 300):            # awarie
+            v += 6
+            awarie.append(t)
+        temp.append(v)
+    return TimeSeries.from_times_and_values(czas, temp), awarie
+
+s, awarie = czujnik()
+print(awarie)
+train, test = s.split_before(pd.Timestamp('2026-11-08'))   # tydzień bez awarii / tydzień z awariami</code></pre>
+<p><strong>a)</strong> Narysuj <code>s</code>. Sprawdź sezonowość: <code>check_seasonality(s, m=24, max_lag=48)</code>.
+Dlaczego bez <code>max_lag=48</code> okres 24 nie zostaje wykryty? (Domyślne <code>max_lag</code> to 24.)</p>
+<p><strong>b)</strong> Porównaj MAE na <code>test</code> dla <code>NaiveSeasonal(K=1)</code>,
+<code>NaiveSeasonal(K=24)</code> i <code>LinearRegressionModel(lags=24)</code>.</p>
+<details><summary>Odpowiedź</summary>
+<pre class="literal-block">NaiveSeasonal(K=1)        MAE = 3.03
+NaiveSeasonal(K=24)       MAE = 0.45
+LinearRegressionModel     MAE = 0.37</pre>
+</details>
+<p><strong>c)</strong> Policz <strong>reszty</strong> (prawda − prognoza na 1 godzinę naprzód) i oznacz
+jako awarię każdą godzinę, w której |reszta| &gt; 3 · odchylenie standardowe reszt:</p>
+<pre class="code python literal-block"><code class="python">import numpy as np
+from darts.models import LinearRegressionModel
+
+model = LinearRegressionModel(lags=24)
+model.fit(train)
+reszty = model.residuals(s, start=test.start_time(), forecast_horizon=1, retrain=False)
+r = reszty.values().ravel()
+
+for i in np.where(np.abs(r) &gt; 3 * r.std())[0]:
+    print(reszty.time_index[i], round(r[i], 2))</code></pre>
+<p>Czy wykryte godziny to dokładnie <code>awarie</code>? Policz TP, FN i FP.</p>
+<details><summary>Odpowiedź</summary>
+<p>Wykryte są dokładnie 3 awarie: 9.11 8:00, 11.11 10:00, 13.11 12:00 (TP = 3, FN = 0, FP = 0).</p>
+</details>
+<p><strong>d)</strong> To samo w <code>darts.ad</code>: model prognozy, scorer (|błąd|) i detektor (próg).</p>
+<pre class="code python literal-block"><code class="python">from darts.ad import ForecastingAnomalyModel, NormScorer, ThresholdDetector
+
+am = ForecastingAnomalyModel(model=LinearRegressionModel(lags=24), scorer=NormScorer(ord=1))
+am.fit(train, allow_model_training=True)
+wynik = am.score(s, start=test.start_time())       # |prawda − prognoza| dla każdej godziny testu
+
+alarm = ThresholdDetector(high_threshold=3.0).detect(wynik)    # 0/1
+print([t for t, a in zip(alarm.time_index, alarm.values().ravel()) if a == 1])</code></pre>
+<p>Zmień próg na <code>2.0</code>. Ile jest teraz alarmów? Skąd się biorą dodatkowe?</p>
+<details><summary>Podpowiedź</summary>
+<p>Przy progu 2,0 pojawiają się 2 fałszywe alarmy, kilka godzin po prawdziwych awariach. Model z
+<code>lags=24</code> dostaje zawyżony pomiar jako cechę w kolejnych godzinach, więc awaria „odbija się”
+w następnych prognozach. Zwróć też uwagę, że <code>QuantileDetector</code> uczony na wynikach z
+<strong>treningu</strong> daje dziesiątki alarmów: na danych treningowych model myli się mniej niż na
+nowych, więc próg wychodzi za niski.</p>
+</details>
+
+</section>
+<section id="zadanie-10" class="zadanie">
+<h3>Zadanie 10. Darts w potoku Streamz</h3>
+
+<p>Darts nie ma <code>learn_one</code> jak River. W strumieniu model uczymy <strong>offline</strong>,
+zapisujemy do pliku, a w potoku tylko prognozujemy na oknie ostatnich pomiarów.</p>
+<pre class="code python literal-block"><code class="python"># 1. offline: trening i zapis
+model = LinearRegressionModel(lags=24)
+model.fit(train)
+model.save('model_temp.pkl')</code></pre>
+<pre class="code python literal-block"><code class="python"># 2. online: potok
+import pandas as pd
+from streamz import Stream
+from darts import TimeSeries
+from darts.models import LinearRegressionModel
+
+model = LinearRegressionModel.load('model_temp.pkl')
+
+def sprawdz(okno):
+    """okno = 25 pomiarów: 24 historii + 1 nowy."""
+    hist = pd.DataFrame(list(okno[:-1]))
+    nowy = okno[-1]
+    ser = TimeSeries.from_dataframe(hist, time_col='time', value_cols='temp', freq='h')
+    prognoza = float(model.predict(n=1, series=ser).values()[0, 0])
+    return nowy['time'], nowy['temp'], prognoza
+
+alarmy = []
+source = Stream()
+(source.sliding_window(25, return_partial=False)
+       .map(sprawdz)
+       .filter(lambda p: abs(p[1] - p[2]) &gt; 3)
+       .sink(alarmy.append))
+
+for t, v in zip(test.time_index, test.values().ravel()):
+    source.emit({'time': t, 'temp': float(v)})
+
+for a in alarmy:
+    print(a)</code></pre>
+<p><strong>a)</strong> Uruchom potok. Czy alarmy zgadzają się z zadaniem 9?</p>
+<p><strong>b)</strong> Dlaczego okno ma 25 elementów, a nie 24? Co się stanie, gdy ustawisz
+<code>sliding_window(10)</code>?</p>
+<p><strong>c)</strong> Zmień potok tak, aby prognozował <strong>3 godziny naprzód</strong> i zgłaszał
+ostrzeżenie „ZA GORĄCO”, gdy maksimum prognozy przekroczy 23,5 °C (bez porównania z nowym pomiarem).</p>
+<details><summary>Odpowiedź do a) i b)</summary>
+<p>Wychodzą te same 3 awarie, np. <code>(Timestamp('2026-11-09 08:00:00'), 25.3, 18.8)</code>. Model ma
+<code>lags=24</code>, więc do prognozy potrzebuje 24 ostatnich godzin, a 25. pomiar to ten, który
+oceniamy. Przy za krótkim oknie <code>predict</code> zgłosi błąd: seria jest krótsza niż liczba opóźnień.</p>
+</details>
+
+</section>
+<section id="s3">
+<h2>Zadanie dodatkowe: prognoza z przedziałem</h2>
+
+<p>Holt-Winters w Darts potrafi zwrócić wiele możliwych przyszłości (próbek) zamiast jednej liczby:</p>
+<pre class="code python literal-block"><code class="python">from darts.models import ExponentialSmoothing
+
+model = ExponentialSmoothing()
+model.fit(train)                                  # AirPassengers z zadania 5
+pred = model.predict(n=24, num_samples=500)
+test.plot(label='prawda')
+pred.plot(low_quantile=0.05, high_quantile=0.95, label='prognoza 5–95%')</code></pre>
+<p>Policz, ile z 24 prawdziwych miesięcy wpada do pasma 5–95% (użyj <code>pred.quantile(0.05)</code> i
+<code>pred.quantile(0.95)</code>). Ile powinno wpadać, jeśli model jest dobrze skalibrowany?</p>
+
+</section>
+<section id="s4">
+<h2>Pytania kontrolne</h2>
+
+<ol>
+<li>Co oznacza <code>n</code> w <code>model.predict(n=12)</code>?</li>
+<li>Dlaczego szereg dzielimy chronologicznie, a nie losowo?</li>
+<li>Kiedy <code>NaiveSeasonal(K=7)</code> jest dobrym punktem odniesienia, a kiedy <code>NaiveDrift</code>?</li>
+<li>Czym backtesting różni się od jednego podziału train/test?</li>
+<li>Jak dobrać liczbę opóźnień (<code>lags</code>) dla danych godzinowych z rytmem dobowym?</li>
+<li>Czym różni się kowariata przeszła od przyszłej? Podaj przykład każdej.</li>
+<li>Dlaczego Darts w strumieniu tylko prognozuje, a nie uczy się po każdym pomiarze? Kiedy lepiej użyć River?</li>
+</ol>
+
+</section>
+<section id="s5">
+<h2>Źródła</h2>
+
+<pre class="literal-block">https://unit8co.github.io/darts/
+https://unit8co.github.io/darts/quickstart/00-quickstart.html
+https://unit8co.github.io/darts/generated_api/darts.ad.html
+https://github.com/unit8co/darts
+https://otexts.com/fpp3/
+https://streamz.readthedocs.io/en/latest/</pre>
+
+</section>
+</body>
+</html>
